@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+client/node_modules/
+
+# Build outputs
+backend/dist/
+client/dist/
+__pycache__/
+*.pyc
+
+# Environment & Secrets (SEC-07)
+.env
+.env.*
+!.env.example
+backend/.env
+docker/.env
+!docker/.env.example
+client/.env
+
+# OS & Logs
+.DS_Store
+*.log
+npm-debug.log*
+
+# Heavy academic PDFs, local references & generated screenshots (kept locally / Google Drive)
+referanslar/
+teslimat/
+docs/
+*.pdf
+AYBU_SENG401_*.md
+build_*.py
+compile_sdd_official.py
+generate_sdd.py
+sdd_chapter*.py
+update_and_compile_*.py
+

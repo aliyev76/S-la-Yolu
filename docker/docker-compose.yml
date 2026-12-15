@@ -1,0 +1,40 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    container_name: silayolu-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-silayolu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-silayolu_secret_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-silayolu_db}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - silayolu_pgdata:/var/lib/postgresql/data
+      - ../data/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-silayolu} -d ${POSTGRES_DB:-silayolu_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: silayolu-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-silayolu_redis_secret_2026}"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - silayolu_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-silayolu_redis_secret_2026}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  silayolu_pgdata:
+    name: silayolu_pgdata
+  silayolu_redisdata:
+    name: silayolu_redisdata

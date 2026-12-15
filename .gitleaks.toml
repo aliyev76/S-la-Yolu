@@ -1,0 +1,12 @@
+title = "Sıla Yolu Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore gitignored local runtime .env files while scanning all source, configs, and .env.example templates"
+paths = [
+  '''(^|/)backend/\.env$''',
+  '''(^|/)docker/\.env$''',
+  '''(^|/)node_modules/'''
+]
