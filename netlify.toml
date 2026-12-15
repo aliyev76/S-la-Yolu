@@ -4,6 +4,14 @@
   publish = "dist"
 
 [[redirects]]
+  from = "/api/*"
+  to = "https://widow-resolute-snowfall.ngrok-free.dev/api/:splat"
+  status = 200
+  force = true
+  [redirects.headers]
+    ngrok-skip-browser-warning = "true"
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
