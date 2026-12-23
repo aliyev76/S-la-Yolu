@@ -21,6 +21,8 @@ const alongRouteSchema = z.object({
   routeId: z.string().uuid().optional(),
   bufferMeters: z.number().int().min(500).max(50000).optional(),
   category: categoryEnum.optional(),
+  countryCode: z.string().trim().length(2).optional(),
+  search: z.string().trim().max(120).optional(),
   facilitiesFilter: z.record(z.string(), z.boolean()).optional(),
 });
 
@@ -32,11 +34,13 @@ export async function getPlacesAlongRoute(req: Request, res: Response): Promise<
       return;
     }
 
-    const { routeId, bufferMeters, category, facilitiesFilter } = parsed.data;
+    const { routeId, bufferMeters, category, countryCode, search, facilitiesFilter } = parsed.data;
     const featureCollection = await placesService.getPlacesAlongRoute({
       routeId,
       bufferMeters,
       category: category as PlaceCategory | undefined,
+      countryCode,
+      search,
       facilitiesFilter: facilitiesFilter as Partial<CulturalFacilities>,
     });
 

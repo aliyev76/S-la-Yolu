@@ -18,7 +18,7 @@ export async function authenticate(
 ): Promise<void> {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Unauthorized: Missing or malformed Bearer token.' });
+    res.status(401).json({ error: 'Bu işlem için giriş yapmanız gerekiyor.' });
     return;
   }
 
@@ -30,7 +30,7 @@ export async function authenticate(
     if (payload.jti) {
       const isRevoked = await redis.get(`jwt:revoked:${payload.jti}`);
       if (isRevoked) {
-        res.status(401).json({ error: 'Unauthorized: Token has been revoked.' });
+        res.status(401).json({ error: 'Oturumunuz sonlandırılmış. Lütfen tekrar giriş yapın.' });
         return;
       }
     }
@@ -39,7 +39,7 @@ export async function authenticate(
     const liveUser = await usersRepo.findById(payload.userId);
     if (!liveUser) {
       res.status(401).json({
-        error: 'Unauthorized: Account no longer exists or has been erased.',
+        error: 'Hesap bulunamadı veya silinmiş. Lütfen tekrar giriş yapın.',
       });
       return;
     }
@@ -54,7 +54,7 @@ export async function authenticate(
     req.rawToken = token;
     next();
   } catch (err) {
-    res.status(401).json({ error: 'Unauthorized: Invalid or expired token.' });
+    res.status(401).json({ error: 'Oturum süreniz doldu veya geçersiz. Lütfen tekrar giriş yapın.' });
   }
 }
 

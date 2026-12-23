@@ -64,18 +64,27 @@ export const App: React.FC = () => {
   useEffect(() => {
     async function initData() {
       try {
-        const [activeRoute, gates] = await Promise.all([
+        const [activeRoute, gates, verifiedUser] = await Promise.all([
           SilaYoluApiService.getActiveRoute(),
           SilaYoluApiService.getBorderStatuses('OUTBOUND_TURKEY'),
+          SilaYoluApiService.verifyStoredSession(),
         ]);
         setRoute(activeRoute);
         setBorderGates(gates);
+        setCurrentUser(verifiedUser);
         SilaYoluApiService.warmOfflinePack();
       } catch (err) {
         console.error('Initialization error:', err);
       }
     }
     initData();
+
+    const onSessionExpired = () => {
+      setCurrentUser(null);
+      setIsAuthOpen(true);
+    };
+    window.addEventListener('silayolu:session-expired', onSessionExpired);
+    return () => window.removeEventListener('silayolu:session-expired', onSessionExpired);
   }, []);
 
   const refreshBorderGates = useCallback(
@@ -368,11 +377,11 @@ export const App: React.FC = () => {
       <div className="flex lg:hidden flex-1 flex-col overflow-hidden relative min-h-0">
         {mobileTab === 'MAP' && (
           <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
-            <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center gap-1.5 overflow-x-auto pb-1">
+            <div className="absolute top-2.5 left-2 right-2 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               <button
                 type="button"
                 onClick={handleToggleNearby}
-                className={`min-h-[44px] px-3 rounded-xl text-xs font-bold shadow-lg backdrop-blur-md border flex items-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[42px] px-2.5 rounded-xl text-[11px] font-bold shadow-lg backdrop-blur-md border flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   nearbyCoords
                     ? 'bg-emerald-600 text-white border-emerald-400'
                     : 'bg-slate-900/90 text-slate-100 border-slate-700'
@@ -385,7 +394,7 @@ export const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleToggleCulturalFilter('is_halal_certified')}
-                className={`min-h-[44px] px-3 rounded-xl text-xs font-bold shadow-lg backdrop-blur-md border flex items-center gap-1 whitespace-nowrap ${
+                className={`min-h-[42px] px-2.5 rounded-xl text-[11px] font-bold shadow-lg backdrop-blur-md border flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   culturalFilters.is_halal_certified
                     ? 'bg-emerald-600 text-white border-emerald-400'
                     : 'bg-slate-900/90 text-slate-200 border-slate-700'
@@ -398,7 +407,7 @@ export const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleToggleCulturalFilter('has_prayer_room')}
-                className={`min-h-[44px] px-3 rounded-xl text-xs font-bold shadow-lg backdrop-blur-md border flex items-center gap-1 whitespace-nowrap ${
+                className={`min-h-[42px] px-2.5 rounded-xl text-[11px] font-bold shadow-lg backdrop-blur-md border flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   culturalFilters.has_prayer_room
                     ? 'bg-cyan-600 text-white border-cyan-400'
                     : 'bg-slate-900/90 text-slate-200 border-slate-700'
@@ -413,7 +422,7 @@ export const App: React.FC = () => {
                 onClick={() =>
                   setSelectedBuffer((b) => (b === 10000 ? 20000 : b === 20000 ? 5000 : 10000))
                 }
-                className="min-h-[44px] px-3 rounded-xl text-xs font-mono font-extrabold bg-blue-600/95 text-white border border-blue-400 shadow-lg whitespace-nowrap"
+                className="min-h-[42px] px-2.5 rounded-xl text-[11px] font-mono font-extrabold bg-blue-600/95 text-white border border-blue-400 shadow-lg whitespace-nowrap shrink-0"
               >
                 {selectedBuffer / 1000} km
               </button>

@@ -67,3 +67,18 @@
 .silayolu-safe-tooltip::before {
   border-top-color: #334155 !important;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* On portrait mobile screens, native pinch-to-zoom is used so zoom buttons never cover border pins */
+@media (max-width: 639px) {
+  .leaflet-control-zoom {
+    display: none !important;
+  }
+}

@@ -66,6 +66,38 @@ export class SilaYoluApiService {
     localStorage.removeItem(STORAGE_KEY_USER);
   }
 
+  private static handleUnauthorized(): void {
+    this.clearSession();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('silayolu:session-expired'));
+    }
+  }
+
+  /**
+   * Validates stored JWT against live /auth/me on app boot; silently clears expired/stale sessions.
+   */
+  public static async verifyStoredSession(): Promise<UserAccount | null> {
+    if (!this.getToken()) return null;
+    try {
+      const res = await fetch(`${BASE_URL}/auth/me`, {
+        headers: this.authHeaders(),
+      });
+      if (res.status === 401) {
+        this.clearSession();
+        return null;
+      }
+      if (!res.ok) return this.getStoredUser();
+      const body = await res.json();
+      if (body?.user) {
+        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(body.user));
+        return body.user;
+      }
+      return this.getStoredUser();
+    } catch {
+      return this.getStoredUser();
+    }
+  }
+
   private static authHeaders(): Record<string, string> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     const token = this.getToken();
@@ -386,6 +418,10 @@ export class SilaYoluApiService {
       body: JSON.stringify({ placeId }),
     });
     const body = await res.json();
+    if (res.status === 401) {
+      this.handleUnauthorized();
+      throw new Error('Oturum süreniz doldu. Lütfen tekrar giriş yapın.');
+    }
     if (!res.ok) {
       throw new Error(body.message || body.error || 'Kupon üretilemedi.');
     }

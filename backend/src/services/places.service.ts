@@ -50,15 +50,22 @@ export class PlacesService {
     routeId?: string;
     bufferMeters?: number;
     category?: PlaceCategory;
+    countryCode?: string;
+    search?: string;
     facilitiesFilter?: Partial<CulturalFacilities>;
   }): Promise<GeoJsonFeatureCollection<GeoJsonPoint, PlaceProperties>> {
     const routeId = params.routeId || (await this.resolveDefaultRouteId());
     const bufferMeters = Math.min(Math.max(params.bufferMeters || 5000, 500), 50000);
+    const countryNorm = params.countryCode?.trim().toUpperCase() || 'all';
+    const searchNorm = params.search?.trim().toLowerCase() || '';
+    const searchHash = searchNorm
+      ? crypto.createHash('md5').update(searchNorm).digest('hex')
+      : 'all';
     const facilitiesHash = params.facilitiesFilter
       ? crypto.createHash('md5').update(JSON.stringify(params.facilitiesFilter)).digest('hex')
       : 'all';
 
-    const cacheKey = `places:corridor:${routeId || 'default'}:${bufferMeters}:${params.category || 'all'}:${facilitiesHash}`;
+    const cacheKey = `places:corridor:${routeId || 'default'}:${bufferMeters}:${params.category || 'all'}:${countryNorm}:${searchHash}:${facilitiesHash}`;
 
     try {
       const cached = await redis.get(cacheKey);
@@ -73,6 +80,8 @@ export class PlacesService {
       routeId,
       bufferMeters,
       category: params.category,
+      countryCode: countryNorm !== 'all' ? countryNorm : undefined,
+      search: searchNorm || undefined,
       facilitiesFilter: params.facilitiesFilter,
     });
 

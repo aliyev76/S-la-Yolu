@@ -132,7 +132,7 @@ export const BorderGatesBar: React.FC<BorderGatesBarProps> = ({
             </div>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:pr-36 shrink-0">
             <button
               type="button"
               onClick={toggleDirection}
