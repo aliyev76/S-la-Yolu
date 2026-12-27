@@ -218,22 +218,25 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
     }
   }, [route, bufferMeters]);
 
-  // Jointly render & deconflict Border Gates + Corridor Places
+  // Jointly render & deconflict Border Gates + Corridor Places + Road Alerts so zero pins overlap!
   useEffect(() => {
     const markersGroup = markersLayerRef.current;
     const borderGroup = borderMarkersLayerRef.current;
+    const alertsGroup = alertsLayerRef.current;
     const map = mapInstanceRef.current;
-    if (!markersGroup || !borderGroup) return;
+    if (!markersGroup || !borderGroup || !alertsGroup) return;
 
     markersGroup.clearLayers();
     borderGroup.clearLayers();
+    alertsGroup.clearLayers();
 
     const isNarrow = (mapContainerRef.current?.clientWidth || 1024) < 640;
     const combinedRaw = [
       ...borderGates.map((g) => ({ lat: g.coordinates.lat, lon: g.coordinates.lon })),
       ...places.map((p) => ({ lat: p.geometry.coordinates[1], lon: p.geometry.coordinates[0] })),
+      ...roadAlerts.map((a) => ({ lat: a.coordinates.lat, lon: a.coordinates.lon })),
     ];
-    const deconflicted = deconflictCombinedPoints(combinedRaw, isNarrow ? 0.92 : 0.72);
+    const deconflicted = deconflictCombinedPoints(combinedRaw, isNarrow ? 0.96 : 0.78);
 
     // 1. Render Border Gate Pins
     borderGates.forEach((gate, idx) => {
@@ -354,15 +357,11 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
 
       markersGroup.addLayer(marker);
     });
-  }, [places, borderGates, borderDirection, selectedGateId, lang, onSelectPlace, onSelectBorderGate]);
 
-  // 3. Render Live Crowdsourced Road Alerts (Police, Roadwork, Closures, Accidents)
-  useEffect(() => {
-    const group = alertsLayerRef.current;
-    if (!group) return;
-    group.clearLayers();
-
-    roadAlerts.forEach((alert) => {
+    // 3. Render Deconflicted Live Crowdsourced Road Alerts (Police, Roadwork, Closures, Accidents)
+    const alertOffset = borderGates.length + places.length;
+    roadAlerts.forEach((alert, idx) => {
+      const { lat, lon } = deconflicted[alertOffset + idx];
       const styleMap: Record<string, { bg: string; border: string; emoji: string; tag: string }> = {
         POLICE: { bg: '#1d4ed8', border: '#93c5fd', emoji: '🚓', tag: 'POLİS' },
         ROADWORK: { bg: '#d97706', border: '#fde68a', emoji: '🚧', tag: 'ÇALIŞMA' },
@@ -383,7 +382,7 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
         iconAnchor: [20, 20],
       });
 
-      const marker = L.marker([alert.coordinates.lat, alert.coordinates.lon], {
+      const marker = L.marker([lat, lon], {
         icon: alertIcon,
         zIndexOffset: 500,
       });
@@ -399,9 +398,19 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
           className: 'silayolu-safe-tooltip',
         }
       );
-      group.addLayer(marker);
+      alertsGroup.addLayer(marker);
     });
-  }, [roadAlerts, onSelectRoadAlert]);
+  }, [
+    places,
+    borderGates,
+    roadAlerts,
+    borderDirection,
+    selectedGateId,
+    lang,
+    onSelectPlace,
+    onSelectBorderGate,
+    onSelectRoadAlert,
+  ]);
 
   useEffect(() => {
     const map = mapInstanceRef.current;
