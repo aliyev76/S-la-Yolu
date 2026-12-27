@@ -95,7 +95,7 @@ VALUES
     ST_SetSRID(ST_MakePoint(16.8475, 47.9775), 4326)::geography,
     '+43800297542', false, 0, NULL,
     '{"has_ev_charging": true, "ev_max_kw": 350, "ev_plug_count": 12, "ev_connector": "CCS2 / Tesla", "is_24_7_open": true, "has_secure_parking": true, "has_family_hall": true}'::jsonb,
-    ARRAY['https://images.unsplash.com/photo-1647166545674-ce28f93bd050?auto=format&fit=crop&w=900&q=80'],
+    ARRAY['https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=900&q=80'],
     'ACTIVE'
 ),
 (
@@ -135,7 +135,7 @@ VALUES
     ST_SetSRID(ST_MakePoint(26.3690, 41.7090), 4326)::geography,
     '+908503399937', true, 15, 'Türkiye girişinde ilk şarj & çay molası %15 indirimli',
     '{"has_ev_charging": true, "ev_max_kw": 180, "ev_plug_count": 6, "ev_connector": "CCS2", "is_24_7_open": true, "speaks_turkish": true, "has_prayer_room": true, "has_secure_parking": true}'::jsonb,
-    ARRAY['https://images.unsplash.com/photo-1647166545674-ce28f93bd050?auto=format&fit=crop&w=900&q=80'],
+    ARRAY['https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=900&q=80'],
     'ACTIVE'
 ),
 (

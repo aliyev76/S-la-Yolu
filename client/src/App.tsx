@@ -251,10 +251,15 @@ export const App: React.FC = () => {
               src={coverImg}
               alt={properties.name}
               loading="lazy"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
               className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-lg">🕌</div>
+            <div className="w-full h-full flex items-center justify-center text-lg">
+              {properties.category === 'EV_CHARGING' ? '⚡' : '🕌'}
+            </div>
           )}
           <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-950/85 text-[10px] font-mono font-extrabold text-sky-300">
             #{index + 1}

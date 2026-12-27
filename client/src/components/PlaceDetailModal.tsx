@@ -167,6 +167,9 @@ export const PlaceDetailModal: React.FC<PlaceDetailModalProps> = ({
             <img
               src={coverPhoto}
               alt={properties.name}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
               className="w-full h-full object-cover opacity-55"
             />
           )}
