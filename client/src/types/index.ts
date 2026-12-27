@@ -1,5 +1,6 @@
 export type PlaceCategory =
   | 'FUEL_STATION'
+  | 'EV_CHARGING'
   | 'HALAL_RESTAURANT'
   | 'REST_AREA'
   | 'MOSQUE'
@@ -8,6 +9,8 @@ export type PlaceCategory =
   | 'VEHICLE_MECHANIC'
   | 'ROADSIDE_ASSISTANCE'
   | 'BORDER_GATE';
+
+export type RoadAlertType = 'POLICE' | 'ROADWORK' | 'ROAD_CLOSURE' | 'ACCIDENT';
 
 export type UserRole = 'TRAVELER' | 'FIELD_AGENT' | 'PARTNER' | 'ADMIN';
 export type LangCode = 'TR' | 'DE' | 'EN';
@@ -31,10 +34,14 @@ export interface CulturalFacilities {
   clean_wc?: boolean;
   free_wifi?: boolean;
   ev_charging?: boolean;
+  has_ev_charging?: boolean;
+  ev_max_kw?: number;
+  ev_plug_count?: number;
+  ev_connector?: string;
   tow_truck?: boolean;
   tire_service?: boolean;
   service_24_7?: boolean;
-  [key: string]: boolean | undefined;
+  [key: string]: boolean | number | string | undefined;
 }
 
 export interface PlaceProperties {
@@ -102,10 +109,51 @@ export interface ActiveRoute {
   distanceKm: number;
   durationHours: number;
   isScenic: boolean;
+  description?: string;
   geometry: {
     type: 'LineString';
     coordinates: [number, number][];
   };
+}
+
+export interface RoadAlert {
+  id: string;
+  alertType: RoadAlertType;
+  title: string;
+  description: string;
+  countryCode: string;
+  highwayName: string;
+  coordinates: {
+    lat: number;
+    lon: number;
+  };
+  reporterName: string;
+  confirmations: number;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface CountryFuelPrice {
+  countryCode: string;
+  countryNameTr: string;
+  flag: string;
+  gasolineEur: number | null;
+  dieselEur: number | null;
+  lpgEur: number | null;
+  gasolineLocal?: string | null;
+  dieselLocal?: string | null;
+  lpgLocal?: string | null;
+}
+
+export interface FuelPricesPayload {
+  source: string;
+  sourceUrl: string;
+  asOfDate: string;
+  fetchedAt: string;
+  isLive: boolean;
+  cheapestDieselCountry: string | null;
+  cheapestGasolineCountry: string | null;
+  countries: CountryFuelPrice[];
 }
 
 export interface ReviewItem {

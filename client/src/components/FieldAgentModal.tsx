@@ -182,6 +182,7 @@ export const FieldAgentModal: React.FC<FieldAgentModalProps> = ({
                   className="w-full min-h-[44px] bg-slate-800 border border-slate-700 rounded-xl px-3 text-white"
                 >
                   <option value="HALAL_RESTAURANT">Helal Restoran</option>
+                  <option value="EV_CHARGING">⚡ Elektrikli Araç Şarj (EV)</option>
                   <option value="REST_AREA">Dinlenme Tesisi &amp; Mescit</option>
                   <option value="FUEL_STATION">Akaryakıt İstasyonu</option>
                   <option value="ROADSIDE_ASSISTANCE">7/24 Yol Yardımı &amp; Çekici</option>
@@ -196,8 +197,12 @@ export const FieldAgentModal: React.FC<FieldAgentModalProps> = ({
                 >
                   <option value="DE">Almanya</option>
                   <option value="AT">Avusturya</option>
+                  <option value="SI">Slovenya</option>
+                  <option value="HR">Hırvatistan</option>
                   <option value="HU">Macaristan</option>
                   <option value="RS">Sırbistan</option>
+                  <option value="MK">K. Makedonya</option>
+                  <option value="GR">Yunanistan</option>
                   <option value="BG">Bulgaristan</option>
                   <option value="TR">Türkiye</option>
                 </select>

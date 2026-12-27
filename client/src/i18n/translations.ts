@@ -37,7 +37,11 @@ export const TRANSLATIONS: Record<
     catRest: string;
     catMosque: string;
     catFuel: string;
+    catEv: string;
     catAssist: string;
+    fuelPrices: string;
+    roadAlerts: string;
+    routeSelector: string;
     facHalal: string;
     facPrayer: string;
     facTurkish: string;
@@ -80,7 +84,11 @@ export const TRANSLATIONS: Record<
     catRest: 'Dinlenme & Otel',
     catMosque: 'Cami / Mescit',
     catFuel: 'Akaryakıt',
+    catEv: '⚡ EV Şarj',
     catAssist: 'Tamir & Çekici',
+    fuelPrices: 'Yakıt Fiyatları',
+    roadAlerts: 'Yol Bildir',
+    routeSelector: 'Güzergâh / Alternatif Rota',
     facHalal: 'Helal Sertifikalı',
     facPrayer: 'Mescit / Namazgâh',
     facTurkish: 'Türkçe İletişim',
@@ -122,7 +130,11 @@ export const TRANSLATIONS: Record<
     catRest: 'Raststätte & Hotel',
     catMosque: 'Moschee / Gebetsraum',
     catFuel: 'Tankstelle',
+    catEv: '⚡ E-Ladesäule',
     catAssist: 'Pannenhilfe',
+    fuelPrices: 'Spritpreise',
+    roadAlerts: 'Verkehrsmeldung',
+    routeSelector: 'Route wechseln',
     facHalal: 'Halal-zertifiziert',
     facPrayer: 'Gebetsraum',
     facTurkish: 'Türkischsprachig',
@@ -164,7 +176,11 @@ export const TRANSLATIONS: Record<
     catRest: 'Rest & Lodging',
     catMosque: 'Mosque / Prayer',
     catFuel: 'Fuel Station',
+    catEv: '⚡ EV Charging',
     catAssist: 'Tow & Mechanic',
+    fuelPrices: 'Fuel Prices',
+    roadAlerts: 'Road Alerts',
+    routeSelector: 'Corridor Route',
     facHalal: 'Halal Certified',
     facPrayer: 'Prayer Room',
     facTurkish: 'Turkish Spoken',
@@ -180,6 +196,7 @@ export const CATEGORY_LABELS: Record<LangCode, Record<string, string>> = {
     MOSQUE: 'Mescit & Cami',
     HOTEL_MOTEL: 'Konaklama / Otel',
     FUEL_STATION: 'Akaryakıt İstasyonu',
+    EV_CHARGING: '⚡ EV Hızlı Şarj',
     ROADSIDE_ASSISTANCE: '7/24 Yol Yardımı',
     TIRE_REPAIR: 'Mobil Lastikçi',
     VEHICLE_MECHANIC: 'Oto Tamir Servisi',
@@ -191,6 +208,7 @@ export const CATEGORY_LABELS: Record<LangCode, Record<string, string>> = {
     MOSQUE: 'Gebetsraum / Moschee',
     HOTEL_MOTEL: 'Hotel / Motel',
     FUEL_STATION: 'Tankstelle',
+    EV_CHARGING: '⚡ E-Schnelllader',
     ROADSIDE_ASSISTANCE: '24/7 Pannenhilfe',
     TIRE_REPAIR: 'Reifendienst',
     VEHICLE_MECHANIC: 'Kfz-Werkstatt',
@@ -202,6 +220,7 @@ export const CATEGORY_LABELS: Record<LangCode, Record<string, string>> = {
     MOSQUE: 'Prayer Room / Mosque',
     HOTEL_MOTEL: 'Hotel / Motel',
     FUEL_STATION: 'Fuel Station',
+    EV_CHARGING: '⚡ EV Fast Charger',
     ROADSIDE_ASSISTANCE: '24/7 Tow Service',
     TIRE_REPAIR: 'Tire Repair',
     VEHICLE_MECHANIC: 'Auto Mechanic',

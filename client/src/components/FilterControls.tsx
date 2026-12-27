@@ -11,13 +11,18 @@ import {
   LocateFixed,
   Landmark,
   X,
+  Zap,
+  GitFork,
 } from 'lucide-react';
-import { LangCode } from '../types';
+import { ActiveRoute, LangCode } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 
 interface FilterControlsProps {
   lang: LangCode;
   juryMode: boolean;
+  routes: ActiveRoute[];
+  activeRoute: ActiveRoute | null;
+  onSelectRoute: (route: ActiveRoute) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   selectedCountry: string;
@@ -45,7 +50,10 @@ const CORRIDOR_COUNTRIES = [
   { code: 'DE', label: 'DE', flag: '🇩🇪' },
   { code: 'AT', label: 'AT', flag: '🇦🇹' },
   { code: 'HU', label: 'HU', flag: '🇭🇺' },
+  { code: 'HR', label: 'HR', flag: '🇭🇷' },
   { code: 'RS', label: 'RS', flag: '🇷🇸' },
+  { code: 'MK', label: 'MK', flag: '🇲🇰' },
+  { code: 'GR', label: 'GR', flag: '🇬🇷' },
   { code: 'BG', label: 'BG', flag: '🇧🇬' },
   { code: 'TR', label: 'TR', flag: '🇹🇷' },
 ];
@@ -53,6 +61,9 @@ const CORRIDOR_COUNTRIES = [
 export const FilterControls: React.FC<FilterControlsProps> = ({
   lang,
   juryMode,
+  routes,
+  activeRoute,
+  onSelectRoute,
   searchQuery,
   onSearchChange,
   selectedCountry,
@@ -70,12 +81,13 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
   const t = TRANSLATIONS[lang];
 
   const categories = [
-    { label: t.catAll, value: '', icon: Layers },
-    { label: t.catHalal, value: 'HALAL_RESTAURANT', icon: UtensilsCrossed },
-    { label: t.catRest, value: 'REST_AREA', icon: Building2 },
-    { label: t.catMosque, value: 'MOSQUE', icon: Landmark },
-    { label: t.catFuel, value: 'FUEL_STATION', icon: Fuel },
-    { label: t.catAssist, value: 'ROADSIDE_ASSISTANCE', icon: Wrench },
+    { label: t.catAll, value: '', icon: Layers, full: true },
+    { label: t.catHalal, value: 'HALAL_RESTAURANT', icon: UtensilsCrossed, full: false },
+    { label: t.catEv, value: 'EV_CHARGING', icon: Zap, full: false },
+    { label: t.catRest, value: 'REST_AREA', icon: Building2, full: false },
+    { label: t.catMosque, value: 'MOSQUE', icon: Landmark, full: false },
+    { label: t.catFuel, value: 'FUEL_STATION', icon: Fuel, full: false },
+    { label: t.catAssist, value: 'ROADSIDE_ASSISTANCE', icon: Wrench, full: false },
   ];
 
   const culturalCriteria = [
@@ -88,6 +100,68 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
 
   return (
     <div className="space-y-2.5">
+      {/* Alternative Corridor Route Switcher */}
+      {routes.length > 1 && (
+        <div className="p-2.5 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+            <span className="flex items-center gap-1.5">
+              <GitFork className="w-3.5 h-3.5 text-sky-400" />
+              <span>{t.routeSelector}</span>
+            </span>
+            <span className="text-[11px] font-mono text-sky-400">
+              {routes.length} Koridor
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-1.5">
+            {routes.map((r, idx) => {
+              const isSelected = activeRoute?.id === r.id;
+              const shortTag =
+                idx === 0
+                  ? 'HU • RS • BG'
+                  : r.name.includes('Hırvatistan')
+                  ? 'SI • HR • RS • BG'
+                  : 'HU • RS • MK • GR';
+
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => onSelectRoute(r)}
+                  className={`w-full text-left px-3 py-2 rounded-xl border transition ${
+                    isSelected
+                      ? 'bg-sky-600/20 border-sky-500 text-white shadow-sm'
+                      : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-800/80'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold truncate">{r.name}</span>
+                    <span
+                      className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                        isSelected
+                          ? 'bg-sky-500 text-white'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}
+                    >
+                      {r.distanceKm} km
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between mt-0.5 text-[11px] text-slate-400">
+                    <span>{shortTag}</span>
+                    <span>~{r.durationHours} sa</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          {activeRoute?.description && (
+            <p className="text-[11px] text-slate-400 leading-snug px-0.5">
+              {activeRoute.description}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Search + Near Me GPS Row (FR-02c) */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
@@ -187,14 +261,19 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
         {categories.map((cat) => {
           const Icon = cat.icon;
           const isActive = selectedCategory === cat.value;
+          const isEv = cat.value === 'EV_CHARGING';
           return (
             <button
               key={cat.value || 'ALL'}
               type="button"
               onClick={() => onCategoryChange(cat.value)}
-              className={`min-h-[44px] flex items-center justify-start gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`${cat.full ? 'col-span-2' : ''} min-h-[44px] flex items-center justify-start gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                 isActive
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                  ? isEv
+                    ? 'bg-lime-500 text-slate-950 font-extrabold shadow-md shadow-lime-500/25'
+                    : 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                  : isEv
+                  ? 'bg-lime-500/10 text-lime-300 hover:bg-lime-500/20 border border-lime-500/40'
                   : 'bg-slate-800/80 text-slate-200 hover:bg-slate-800 border border-slate-700/60'
               }`}
             >

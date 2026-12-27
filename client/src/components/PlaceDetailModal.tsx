@@ -297,6 +297,23 @@ export const PlaceDetailModal: React.FC<PlaceDetailModalProps> = ({
                   🅿️ 7/24 Kameralı Güvenli Otopark
                 </span>
               )}
+              {(properties.category === 'EV_CHARGING' || properties.facilities.has_ev_charging) && (
+                <>
+                  <span className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-500/20 text-lime-200 border border-lime-500/40">
+                    ⚡ {properties.facilities.ev_max_kw || 150} kW DC Hızlı Şarj
+                  </span>
+                  {properties.facilities.ev_connector && (
+                    <span className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950/70 text-emerald-200 border border-emerald-700/70">
+                      🔌 {String(properties.facilities.ev_connector)}
+                    </span>
+                  )}
+                  {properties.facilities.ev_plug_count && (
+                    <span className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-lime-300 border border-slate-700">
+                      🔋 {String(properties.facilities.ev_plug_count)} Şarj Ünitesi
+                    </span>
+                  )}
+                </>
+              )}
             </div>
           </div>
 

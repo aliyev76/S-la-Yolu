@@ -15,6 +15,7 @@ const categoryEnum = z.enum([
   'VEHICLE_MECHANIC',
   'ROADSIDE_ASSISTANCE',
   'BORDER_GATE',
+  'EV_CHARGING',
 ]);
 
 const alongRouteSchema = z.object({

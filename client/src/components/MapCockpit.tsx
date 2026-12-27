@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import * as turf from '@turf/turf';
-import { ActiveRoute, PlaceFeature, BorderGate, BorderDirection, LangCode } from '../types';
+import { ActiveRoute, PlaceFeature, BorderGate, BorderDirection, LangCode, RoadAlert } from '../types';
 import { CATEGORY_LABELS } from '../i18n/translations';
 import { Info, ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -9,12 +9,15 @@ interface MapCockpitProps {
   route: ActiveRoute | null;
   places: PlaceFeature[];
   borderGates: BorderGate[];
+  roadAlerts: RoadAlert[];
   borderDirection: BorderDirection;
   bufferMeters: number;
   lang: LangCode;
   userCoords?: { lat: number; lon: number } | null;
+  focusAlert?: RoadAlert | null;
   onSelectPlace: (place: PlaceFeature) => void;
   onSelectBorderGate: (gate: BorderGate) => void;
+  onSelectRoadAlert: (alert: RoadAlert) => void;
   selectedGateId?: string;
 }
 
@@ -75,12 +78,15 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
   route,
   places,
   borderGates,
+  roadAlerts,
   borderDirection,
   bufferMeters,
   lang,
   userCoords,
+  focusAlert,
   onSelectPlace,
   onSelectBorderGate,
+  onSelectRoadAlert,
   selectedGateId,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -89,6 +95,7 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
   const bufferLayerRef = useRef<L.GeoJSON | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const borderMarkersLayerRef = useRef<L.LayerGroup | null>(null);
+  const alertsLayerRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.LayerGroup | null>(null);
   const [legendOpen, setLegendOpen] = useState<boolean>(false);
 
@@ -126,6 +133,7 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
     mapInstanceRef.current = map;
     markersLayerRef.current = L.layerGroup().addTo(map);
     borderMarkersLayerRef.current = L.layerGroup().addTo(map);
+    alertsLayerRef.current = L.layerGroup().addTo(map);
     userMarkerRef.current = L.layerGroup().addTo(map);
 
     const fitAppropriateView = () => {
@@ -286,12 +294,15 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
     // 2. Render Place Pins
     places.forEach((place, idx) => {
       const { lat, lon } = deconflicted[borderGates.length + idx];
-      const { category, name, city, country_code, partner_discount_rate } = place.properties;
+      const { category, name, city, country_code, partner_discount_rate, facilities } = place.properties;
 
       let color = '#10b981';
       let iconSymbol = '🍴';
 
-      if (category === 'REST_AREA' || category === 'MOSQUE' || category === 'HOTEL_MOTEL') {
+      if (category === 'EV_CHARGING') {
+        color = '#65a30d';
+        iconSymbol = '⚡';
+      } else if (category === 'REST_AREA' || category === 'MOSQUE' || category === 'HOTEL_MOTEL') {
         color = '#06b6d4';
         iconSymbol = category === 'HOTEL_MOTEL' ? '🛏️' : '🕌';
       } else if (category === 'FUEL_STATION') {
@@ -307,8 +318,11 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
       }
 
       const safeRate = Number(partner_discount_rate) || 0;
-      const discountBadgeHtml =
-        safeRate > 0
+      const evKw = Number(facilities?.ev_max_kw) || 0;
+      const topBadgeHtml =
+        category === 'EV_CHARGING' && evKw > 0
+          ? `<div style="position:absolute;top:-6px;right:-10px;background:#bef264;color:#0f172a;font-size:9px;font-weight:900;padding:1px 4px;border-radius:9999px;border:1.5px solid #0f172a;box-shadow:0 2px 6px rgba(0,0,0,0.6);">${evKw}kW</div>`
+          : safeRate > 0
           ? `<div style="position:absolute;top:-5px;right:-7px;background:#2563eb;color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:9999px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.6);">%${safeRate}</div>`
           : '';
 
@@ -317,7 +331,7 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
         html: `
           <div style="position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:${color};border:2.5px solid #ffffff;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,0.65);cursor:pointer;">
             <span style="font-size:16px;">${iconSymbol}</span>
-            ${discountBadgeHtml}
+            ${topBadgeHtml}
           </div>
         `,
         iconSize: [44, 44],
@@ -328,8 +342,9 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
       marker.on('click', () => onSelectPlace(place));
 
       const catLabel = CATEGORY_LABELS[lang]?.[category] || category;
+      const kwSuffix = category === 'EV_CHARGING' && evKw > 0 ? ` • ${evKw} kW DC` : '';
       marker.bindTooltip(
-        createSafeTooltipNode(name, `${catLabel} • ${city || ''}, ${country_code}`),
+        createSafeTooltipNode(name, `${catLabel}${kwSuffix} • ${city || ''}, ${country_code}`),
         {
           direction: 'top',
           offset: [0, -22],
@@ -340,6 +355,59 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
       markersGroup.addLayer(marker);
     });
   }, [places, borderGates, borderDirection, selectedGateId, lang, onSelectPlace, onSelectBorderGate]);
+
+  // 3. Render Live Crowdsourced Road Alerts (Police, Roadwork, Closures, Accidents)
+  useEffect(() => {
+    const group = alertsLayerRef.current;
+    if (!group) return;
+    group.clearLayers();
+
+    roadAlerts.forEach((alert) => {
+      const styleMap: Record<string, { bg: string; border: string; emoji: string; tag: string }> = {
+        POLICE: { bg: '#1d4ed8', border: '#93c5fd', emoji: '🚓', tag: 'POLİS' },
+        ROADWORK: { bg: '#d97706', border: '#fde68a', emoji: '🚧', tag: 'ÇALIŞMA' },
+        ROAD_CLOSURE: { bg: '#dc2626', border: '#fecaca', emoji: '⛔', tag: 'KAPALI' },
+        ACCIDENT: { bg: '#be123c', border: '#fda4af', emoji: '⚠️', tag: 'KAZA' },
+      };
+      const st = styleMap[alert.alertType] || styleMap.POLICE;
+
+      const alertIcon = L.divIcon({
+        className: 'custom-alert-marker',
+        html: `
+          <div style="position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:${st.bg};border:2.5px solid ${st.border};border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.8);cursor:pointer;">
+            <span style="font-size:16px;">${st.emoji}</span>
+            <div style="position:absolute;bottom:-7px;font-size:8px;font-weight:900;background:#0f172a;color:#fff;padding:0 4px;border-radius:4px;border:1px solid ${st.border};white-space:nowrap;">${st.tag}</div>
+          </div>
+        `,
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+      });
+
+      const marker = L.marker([alert.coordinates.lat, alert.coordinates.lon], {
+        icon: alertIcon,
+        zIndexOffset: 500,
+      });
+      marker.on('click', () => onSelectRoadAlert(alert));
+      marker.bindTooltip(
+        createSafeTooltipNode(
+          `${st.emoji} ${alert.title}`,
+          `${alert.highwayName || alert.countryCode} • ${alert.confirmations} sürücü doğruladı`
+        ),
+        {
+          direction: 'top',
+          offset: [0, -20],
+          className: 'silayolu-safe-tooltip',
+        }
+      );
+      group.addLayer(marker);
+    });
+  }, [roadAlerts, onSelectRoadAlert]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !focusAlert) return;
+    map.flyTo([focusAlert.coordinates.lat, focusAlert.coordinates.lon], 9, { duration: 0.7 });
+  }, [focusAlert]);
 
   useEffect(() => {
     const group = userMarkerRef.current;
@@ -393,12 +461,20 @@ export const MapCockpit: React.FC<MapCockpitProps> = ({
               <span className="text-slate-300">Mescit, Dinlenme & Otel</span>
             </div>
             <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full bg-lime-500 shrink-0" />
+              <span className="text-slate-300">⚡ Elektrikli Şarj (EV)</span>
+            </div>
+            <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-purple-500 shrink-0" />
               <span className="text-slate-300">Akaryakıt İstasyonu</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-amber-500 shrink-0" />
               <span className="text-slate-300">7/24 Yol Yardımı & Tamir</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded bg-orange-600 border border-orange-300 shrink-0" />
+              <span className="text-slate-300">🚓 Polis / Çalışma / Kapalı Yol</span>
             </div>
             <div className="flex items-center gap-2 pt-1.5 border-t border-slate-800">
               <span className="w-4 h-1 bg-emerald-400 rounded" />

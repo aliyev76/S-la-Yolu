@@ -5,6 +5,61 @@ import { redis } from '../config/redis';
 const ROUTE_CACHE_KEY = 'routes:active:payload:v1';
 let memoryRouteCache: { data: any; expiresAt: number } | null = null;
 
+export async function getAllRoutes(_req: Request, res: Response): Promise<void> {
+  try {
+    const cacheKey = 'routes:all:payload:v2';
+    try {
+      const cached = await redis.get(cacheKey);
+      if (cached) {
+        res.json(JSON.parse(cached));
+        return;
+      }
+    } catch {
+      // ignore redis read error
+    }
+
+    const result = await pool.query(`
+      SELECT
+        id,
+        name,
+        origin_city,
+        destination_city,
+        distance_km,
+        duration_typical_hours,
+        is_scenic_alternative,
+        scenic_description,
+        ST_AsGeoJSON(geom)::json AS geojson
+      FROM routes
+      WHERE is_active = true
+      ORDER BY is_scenic_alternative ASC, distance_km ASC;
+    `);
+
+    const routes = result.rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      origin: row.origin_city,
+      destination: row.destination_city,
+      distanceKm: row.distance_km,
+      durationHours: row.duration_typical_hours,
+      isScenic: row.is_scenic_alternative,
+      description: row.scenic_description || '',
+      geometry: row.geojson,
+    }));
+
+    const payload = { total: routes.length, routes };
+    try {
+      await redis.setex(cacheKey, 600, JSON.stringify(payload));
+    } catch {
+      // ignore
+    }
+
+    res.json(payload);
+  } catch (err) {
+    console.error('Error fetching all routes:', err);
+    res.status(500).json({ error: 'Alternatif güzergâhlar alınamadı.' });
+  }
+}
+
 export async function getActiveRoute(_req: Request, res: Response): Promise<void> {
   try {
     if (memoryRouteCache && memoryRouteCache.expiresAt > Date.now()) {

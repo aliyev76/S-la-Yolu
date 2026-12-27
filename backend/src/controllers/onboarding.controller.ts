@@ -29,6 +29,7 @@ const onboardPlaceSchema = z.object({
     'VEHICLE_MECHANIC',
     'ROADSIDE_ASSISTANCE',
     'BORDER_GATE',
+    'EV_CHARGING',
   ]) as z.ZodType<PlaceCategory>,
   countryCode: z.string().length(2),
   city: safeText(100).optional(),

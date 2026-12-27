@@ -9,6 +9,8 @@ import {
   ShieldCheck,
   User,
   GraduationCap,
+  Fuel,
+  Siren,
 } from 'lucide-react';
 import { ActiveRoute, LangCode, UserAccount } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
@@ -19,9 +21,12 @@ interface CockpitHeaderProps {
   lang: LangCode;
   juryMode: boolean;
   isOffline: boolean;
+  roadAlertCount: number;
   onChangeLang: (lang: LangCode) => void;
   onToggleJuryMode: () => void;
   onToggleOffline: () => void;
+  onOpenFuel: () => void;
+  onOpenAlerts: () => void;
   onOpenEmergency: () => void;
   onOpenOnboard: () => void;
   onOpenAuth: () => void;
@@ -34,9 +39,12 @@ export const CockpitHeader: React.FC<CockpitHeaderProps> = ({
   lang,
   juryMode,
   isOffline,
+  roadAlertCount,
   onChangeLang,
   onToggleJuryMode,
   onToggleOffline,
+  onOpenFuel,
+  onOpenAlerts,
   onOpenEmergency,
   onOpenOnboard,
   onOpenAuth,
@@ -109,8 +117,33 @@ export const CockpitHeader: React.FC<CockpitHeaderProps> = ({
 
           <button
             type="button"
+            onClick={onOpenFuel}
+            className="min-w-[40px] min-h-[42px] sm:min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition"
+            title={t.fuelPrices}
+          >
+            <Fuel className="w-4 h-4 text-amber-400 shrink-0" />
+            <span className="hidden lg:inline">{t.fuelPrices}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenAlerts}
+            className="relative min-w-[40px] min-h-[42px] sm:min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-xs font-bold bg-orange-500/15 hover:bg-orange-500/25 text-orange-200 border border-orange-500/40 transition"
+            title={t.roadAlerts}
+          >
+            <Siren className="w-4 h-4 text-orange-400 shrink-0" />
+            <span className="hidden lg:inline">{t.roadAlerts}</span>
+            {roadAlertCount > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-orange-600 text-white text-[10px] font-extrabold leading-4">
+                {roadAlertCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={onToggleOffline}
-            className={`min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold transition ${
+            className={`min-w-[40px] min-h-[42px] sm:min-w-[44px] sm:min-h-[44px] hidden sm:flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold transition ${
               isOffline
                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50'
                 : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'
@@ -122,7 +155,7 @@ export const CockpitHeader: React.FC<CockpitHeaderProps> = ({
             ) : (
               <Wifi className="w-4 h-4 text-emerald-400 shrink-0" />
             )}
-            <span className="hidden lg:inline">{isOffline ? t.offline : t.online}</span>
+            <span className="hidden xl:inline">{isOffline ? t.offline : t.online}</span>
           </button>
 
           <button

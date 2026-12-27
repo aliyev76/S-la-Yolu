@@ -9,6 +9,8 @@ import { FieldAgentModal } from './components/FieldAgentModal';
 import { EmergencyModal } from './components/EmergencyModal';
 import { AuthModal } from './components/AuthModal';
 import { AdminModerationModal } from './components/AdminModerationModal';
+import { FuelPricesModal } from './components/FuelPricesModal';
+import { RoadAlertModal } from './components/RoadAlertModal';
 import { SilaYoluApiService } from './services/api';
 import {
   ActiveRoute,
@@ -18,6 +20,7 @@ import {
   UserAccount,
   UserRole,
   LangCode,
+  RoadAlert,
 } from './types';
 import { TRANSLATIONS, CATEGORY_LABELS } from './i18n/translations';
 import {
@@ -28,12 +31,16 @@ import {
   ChevronRight,
   LocateFixed,
   Check,
+  Zap,
+  GitFork,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
+  const [routes, setRoutes] = useState<ActiveRoute[]>([]);
   const [route, setRoute] = useState<ActiveRoute | null>(null);
   const [places, setPlaces] = useState<PlaceFeature[]>([]);
   const [borderGates, setBorderGates] = useState<BorderGate[]>([]);
+  const [roadAlerts, setRoadAlerts] = useState<RoadAlert[]>([]);
   const [borderDirection, setBorderDirection] = useState<BorderDirection>('OUTBOUND_TURKEY');
 
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -53,6 +60,9 @@ export const App: React.FC = () => {
 
   const [selectedPlace, setSelectedPlace] = useState<PlaceFeature | null>(null);
   const [reportingGate, setReportingGate] = useState<BorderGate | null>(null);
+  const [isFuelOpen, setIsFuelOpen] = useState<boolean>(false);
+  const [isAlertsOpen, setIsAlertsOpen] = useState<boolean>(false);
+  const [focusAlert, setFocusAlert] = useState<RoadAlert | null>(null);
   const [isEmergencyOpen, setIsEmergencyOpen] = useState<boolean>(false);
   const [isOnboardOpen, setIsOnboardOpen] = useState<boolean>(false);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
@@ -64,13 +74,22 @@ export const App: React.FC = () => {
   useEffect(() => {
     async function initData() {
       try {
-        const [activeRoute, gates, verifiedUser] = await Promise.all([
-          SilaYoluApiService.getActiveRoute(),
+        const [allRoutes, gates, alerts, verifiedUser] = await Promise.all([
+          SilaYoluApiService.getAllRoutes(),
           SilaYoluApiService.getBorderStatuses('OUTBOUND_TURKEY'),
+          SilaYoluApiService.getRoadAlerts(),
           SilaYoluApiService.verifyStoredSession(),
         ]);
-        setRoute(activeRoute);
+        if (allRoutes.length > 0) {
+          setRoutes(allRoutes);
+          setRoute(allRoutes[0]);
+        } else {
+          const fallbackRoute = await SilaYoluApiService.getActiveRoute();
+          setRoutes([fallbackRoute]);
+          setRoute(fallbackRoute);
+        }
         setBorderGates(gates);
+        setRoadAlerts(alerts);
         setCurrentUser(verifiedUser);
         SilaYoluApiService.warmOfflinePack();
       } catch (err) {
@@ -86,6 +105,28 @@ export const App: React.FC = () => {
     window.addEventListener('silayolu:session-expired', onSessionExpired);
     return () => window.removeEventListener('silayolu:session-expired', onSessionExpired);
   }, []);
+
+  const refreshRoadAlerts = useCallback(async () => {
+    try {
+      const alerts = await SilaYoluApiService.getRoadAlerts();
+      setRoadAlerts(alerts);
+    } catch (err) {
+      console.error('Error refreshing alerts:', err);
+    }
+  }, []);
+
+  const handleSelectRoute = (nextRoute: ActiveRoute) => {
+    setNearbyCoords(null);
+    setSelectedCountry('');
+    setRoute(nextRoute);
+  };
+
+  const handleCycleRoute = () => {
+    if (routes.length <= 1 || !route) return;
+    const idx = routes.findIndex((r) => r.id === route.id);
+    const next = routes[(idx + 1) % routes.length];
+    handleSelectRoute(next);
+  };
 
   const refreshBorderGates = useCallback(
     async (dir: BorderDirection = borderDirection) => {
@@ -223,10 +264,16 @@ export const App: React.FC = () => {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-1.5 mb-0.5">
             <span className="text-[11px] font-bold text-sky-400 truncate">{catLabel}</span>
-            {properties.partner_discount_rate > 0 && (
-              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
-                %{properties.partner_discount_rate} {t.discountSuffix}
+            {properties.category === 'EV_CHARGING' && properties.facilities?.ev_max_kw ? (
+              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-lime-500/20 text-lime-300 border border-lime-500/40 shrink-0">
+                ⚡ {String(properties.facilities.ev_max_kw)} kW DC
               </span>
+            ) : (
+              properties.partner_discount_rate > 0 && (
+                <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
+                  %{properties.partner_discount_rate} {t.discountSuffix}
+                </span>
+              )
             )}
           </div>
 
@@ -262,9 +309,12 @@ export const App: React.FC = () => {
         lang={lang}
         juryMode={juryMode}
         isOffline={isOffline}
+        roadAlertCount={roadAlerts.length}
         onChangeLang={setLang}
         onToggleJuryMode={() => setJuryMode((v) => !v)}
         onToggleOffline={handleToggleOffline}
+        onOpenFuel={() => setIsFuelOpen(true)}
+        onOpenAlerts={() => setIsAlertsOpen(true)}
         onOpenEmergency={() => setIsEmergencyOpen(true)}
         onOpenOnboard={() => setIsOnboardOpen(true)}
         onOpenAuth={() => setIsAuthOpen(true)}
@@ -305,6 +355,9 @@ export const App: React.FC = () => {
             <FilterControls
               lang={lang}
               juryMode={juryMode}
+              routes={routes}
+              activeRoute={route}
+              onSelectRoute={handleSelectRoute}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               selectedCountry={selectedCountry}
@@ -349,12 +402,15 @@ export const App: React.FC = () => {
             route={route}
             places={orderedPlaces}
             borderGates={borderGates}
+            roadAlerts={roadAlerts}
             borderDirection={borderDirection}
             bufferMeters={selectedBuffer}
             lang={lang}
             userCoords={nearbyCoords}
+            focusAlert={focusAlert}
             onSelectPlace={(p) => setSelectedPlace(p)}
             onSelectBorderGate={(g) => setSelectedGateId(g.id)}
+            onSelectRoadAlert={() => setIsAlertsOpen(true)}
             selectedGateId={selectedGateId}
           />
         </main>
@@ -378,6 +434,32 @@ export const App: React.FC = () => {
         {mobileTab === 'MAP' && (
           <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
             <div className="absolute top-2.5 left-2 right-2 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              {routes.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleCycleRoute}
+                  className="min-h-[42px] px-2.5 rounded-xl text-[11px] font-bold shadow-lg backdrop-blur-md border bg-sky-600/95 text-white border-sky-400 flex items-center gap-1 whitespace-nowrap shrink-0"
+                >
+                  <GitFork className="w-3.5 h-3.5" />
+                  <span>{route?.distanceKm ? `${route.distanceKm} km` : 'Rota'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedCategory((c) => (c === 'EV_CHARGING' ? '' : 'EV_CHARGING'))
+                }
+                className={`min-h-[42px] px-2.5 rounded-xl text-[11px] font-bold shadow-lg backdrop-blur-md border flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                  selectedCategory === 'EV_CHARGING'
+                    ? 'bg-lime-500 text-slate-950 border-lime-300'
+                    : 'bg-slate-900/90 text-lime-300 border-lime-500/40'
+                }`}
+              >
+                <Zap className="w-3.5 h-3.5" />
+                <span>EV Şarj</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleToggleNearby}
@@ -433,12 +515,15 @@ export const App: React.FC = () => {
                 route={route}
                 places={orderedPlaces}
                 borderGates={borderGates}
+                roadAlerts={roadAlerts}
                 borderDirection={borderDirection}
                 bufferMeters={selectedBuffer}
                 lang={lang}
                 userCoords={nearbyCoords}
+                focusAlert={focusAlert}
                 onSelectPlace={(p) => setSelectedPlace(p)}
                 onSelectBorderGate={(g) => setReportingGate(g)}
+                onSelectRoadAlert={() => setIsAlertsOpen(true)}
                 selectedGateId={selectedGateId}
               />
             </div>
@@ -463,6 +548,9 @@ export const App: React.FC = () => {
             <FilterControls
               lang={lang}
               juryMode={juryMode}
+              routes={routes}
+              activeRoute={route}
+              onSelectRoute={handleSelectRoute}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               selectedCountry={selectedCountry}
@@ -598,6 +686,23 @@ export const App: React.FC = () => {
         onClose={() => setIsAdminOpen(false)}
         onModerationComplete={loadPlaces}
         onSwitchToAdmin={() => handleQuickRoleSwitch('ADMIN')}
+      />
+
+      <FuelPricesModal
+        isOpen={isFuelOpen}
+        onClose={() => setIsFuelOpen(false)}
+      />
+
+      <RoadAlertModal
+        isOpen={isAlertsOpen}
+        alerts={roadAlerts}
+        currentUser={currentUser}
+        onClose={() => setIsAlertsOpen(false)}
+        onAlertsUpdated={refreshRoadAlerts}
+        onFocusAlertOnMap={(alert) => {
+          setFocusAlert(alert);
+          setMobileTab('MAP');
+        }}
       />
     </div>
   );

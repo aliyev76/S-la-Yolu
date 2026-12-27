@@ -4,6 +4,7 @@ export const CATEGORY_LABELS: Record<PlaceCategory | string, string> = {
   HALAL_RESTAURANT: 'Helal Restoran',
   REST_AREA: 'Dinlenme Tesisi & Mescit',
   FUEL_STATION: 'Akaryakıt İstasyonu',
+  EV_CHARGING: 'Elektrikli Araç Şarj (EV)',
   MOSQUE: 'Cami & Mescit',
   HOTEL_MOTEL: 'Otel & Konaklama',
   ROADSIDE_ASSISTANCE: '7/24 Yol Yardımı & Çekici',
@@ -29,6 +30,7 @@ export const STATUS_LABELS: Record<string, string> = {
 export const COUNTRY_NAMES: Record<string, string> = {
   DE: 'Almanya',
   AT: 'Avusturya',
+  SI: 'Slovenya',
   HU: 'Macaristan',
   HR: 'Hırvatistan',
   RS: 'Sırbistan',

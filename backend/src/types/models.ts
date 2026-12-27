@@ -7,7 +7,8 @@ export type PlaceCategory =
   | 'TIRE_REPAIR'
   | 'VEHICLE_MECHANIC'
   | 'ROADSIDE_ASSISTANCE'
-  | 'BORDER_GATE';
+  | 'BORDER_GATE'
+  | 'EV_CHARGING';
 
 export type PlaceStatus = 'PENDING_VERIFICATION' | 'ACTIVE' | 'INACTIVE' | 'REJECTED';
 

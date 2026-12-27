@@ -1,5 +1,11 @@
 import { Router } from 'express';
-import { getActiveRoute } from '../controllers/routes.controller';
+import { getActiveRoute, getAllRoutes } from '../controllers/routes.controller';
+import { getFuelPrices } from '../controllers/fuel.controller';
+import {
+  getActiveRoadAlerts,
+  createRoadAlert,
+  confirmRoadAlert,
+} from '../controllers/alerts.controller';
 import {
   getPlacesAlongRoute,
   getNearbyPlaces,
@@ -65,10 +71,19 @@ const writeMutationLimiter = createRateLimiter({
 });
 
 // --- Places & Spatial Corridor Engine (FR-02b, FR-02c, FR-06, FR-08) ---
+apiRouter.get('/routes', getAllRoutes);
 apiRouter.get('/routes/active', getActiveRoute);
 apiRouter.post('/places/along-route', getPlacesAlongRoute);
 apiRouter.get('/places/nearby', getNearbyPlaces);
 apiRouter.get('/places/:id', getPlaceById);
+
+// --- Live Road Alerts (Police/Radar, Roadwork, Road Closure, Accident) ---
+apiRouter.get('/alerts', getActiveRoadAlerts);
+apiRouter.post('/alerts', telemetryLimiter, optionalAuthenticate, createRoadAlert);
+apiRouter.post('/alerts/:id/confirm', writeMutationLimiter, confirmRoadAlert);
+
+// --- Live European Corridor Fuel Prices (Tolls.eu + Redis 6h Cache) ---
+apiRouter.get('/fuel/prices', getFuelPrices);
 
 // --- Field Agent Onboarding & Place Moderation (FR-27, FR-28) ---
 apiRouter.post(

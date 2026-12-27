@@ -10,15 +10,21 @@ import {
   UserRole,
   ReviewItem,
   EmergencyResponse,
+  RoadAlert,
+  RoadAlertType,
+  FuelPricesPayload,
 } from '../types';
 import { calculateMinDistanceToRoute } from '../utils/haversine';
 
 const BASE_URL = '/api/v1';
 
 const CACHE_KEY_ROUTE = 'silayolu_cache_route';
+const CACHE_KEY_ALL_ROUTES = 'silayolu_cache_all_routes';
 const CACHE_KEY_PLACES = 'silayolu_cache_places_50km';
 const CACHE_KEY_BORDERS = 'silayolu_cache_borders';
 const CACHE_KEY_EMERGENCY = 'silayolu_cache_emergency';
+const CACHE_KEY_ALERTS = 'silayolu_cache_road_alerts';
+const CACHE_KEY_FUEL = 'silayolu_cache_fuel_prices';
 const STORAGE_KEY_TOKEN = 'silayolu_jwt_token';
 const STORAGE_KEY_USER = 'silayolu_auth_user';
 
@@ -227,6 +233,104 @@ export class SilaYoluApiService {
     const data: ActiveRoute = await res.json();
     localStorage.setItem(CACHE_KEY_ROUTE, JSON.stringify(data));
     return data;
+  }
+
+  public static async getAllRoutes(): Promise<ActiveRoute[]> {
+    if (this.isOfflineMode) {
+      const cached = localStorage.getItem(CACHE_KEY_ALL_ROUTES);
+      if (cached) return JSON.parse(cached);
+      const single = localStorage.getItem(CACHE_KEY_ROUTE);
+      return single ? [JSON.parse(single)] : [];
+    }
+
+    const res = await fetch(`${BASE_URL}/routes`);
+    if (!res.ok) {
+      const single = await this.getActiveRoute();
+      return [single];
+    }
+    const body = await res.json();
+    const routes: ActiveRoute[] = body.routes || [];
+    if (routes.length > 0) {
+      localStorage.setItem(CACHE_KEY_ALL_ROUTES, JSON.stringify(routes));
+      localStorage.setItem(CACHE_KEY_ROUTE, JSON.stringify(routes[0]));
+    }
+    return routes;
+  }
+
+  public static async getFuelPrices(refresh = false): Promise<FuelPricesPayload> {
+    if (this.isOfflineMode) {
+      const cached = localStorage.getItem(CACHE_KEY_FUEL);
+      if (cached) return JSON.parse(cached);
+      throw new Error('Çevrimdışı modda kayıtlı yakıt verisi bulunamadı.');
+    }
+
+    const qs = refresh ? '?refresh=true' : '';
+    const res = await fetch(`${BASE_URL}/fuel/prices${qs}`);
+    if (!res.ok) throw new Error(`Yakıt fiyatları alınamadı (HTTP ${res.status}).`);
+    const data: FuelPricesPayload = await res.json();
+    localStorage.setItem(CACHE_KEY_FUEL, JSON.stringify(data));
+    return data;
+  }
+
+  public static async getRoadAlerts(): Promise<RoadAlert[]> {
+    if (this.isOfflineMode) {
+      const cached = localStorage.getItem(CACHE_KEY_ALERTS);
+      if (cached) return JSON.parse(cached);
+      return [];
+    }
+
+    const res = await fetch(`${BASE_URL}/alerts`);
+    if (!res.ok) return [];
+    const body = await res.json();
+    const alerts: RoadAlert[] = body.alerts || [];
+    localStorage.setItem(CACHE_KEY_ALERTS, JSON.stringify(alerts));
+    return alerts;
+  }
+
+  public static async createRoadAlert(payload: {
+    alertType: RoadAlertType;
+    title: string;
+    description?: string;
+    countryCode: string;
+    highwayName?: string;
+    latitude: number;
+    longitude: number;
+    reporterName?: string;
+  }): Promise<{ success: boolean; message: string; alert: RoadAlert }> {
+    if (this.isOfflineMode) {
+      throw new Error('Çevrimdışı modda canlı yol bildirimi gönderilemez.');
+    }
+    const res = await fetch(`${BASE_URL}/alerts`, {
+      method: 'POST',
+      headers: this.authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const body = await res.json();
+    if (!res.ok) {
+      const detail =
+        Array.isArray(body.details) && body.details[0]?.message
+          ? body.details[0].message
+          : null;
+      throw new Error(detail || body.error || 'Yol bildirimi kaydedilemedi.');
+    }
+    return body;
+  }
+
+  public static async confirmRoadAlert(
+    id: string
+  ): Promise<{ success: boolean; id: string; confirmations: number }> {
+    if (this.isOfflineMode) {
+      throw new Error('Çevrimdışı modda bildirim onaylanamaz.');
+    }
+    const res = await fetch(`${BASE_URL}/alerts/${id}/confirm`, {
+      method: 'POST',
+      headers: this.authHeaders(),
+    });
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body.error || 'Bildirim onaylanamadı.');
+    }
+    return body;
   }
 
   public static async getPlacesAlongRoute(params: {
