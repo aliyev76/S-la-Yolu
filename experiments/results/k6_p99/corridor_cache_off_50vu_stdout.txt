@@ -1,0 +1,128 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /Users/aliyev/Documents/Startuplar/03_SilaYolu/experiments/k6_v2_benchmark.js
+        output: -
+
+     scenarios: (100.00%) 2 scenarios, 70 max VUs, 50s max duration (incl. graceful stop):
+              * warmup: 20 looping VUs for 5s (exec: runWorkload, gracefulStop: 30s)
+              * steady: 50 looping VUs for 15s (exec: runWorkload, startTime: 5s, gracefulStop: 30s)
+
+
+running (01.0s), 20/70 VUs, 2201 complete and 0 interrupted iterations
+warmup   [  20% ] 20 VUs   1.0s/5s
+steady • [   0% ] waiting  4.0s
+
+running (02.0s), 20/70 VUs, 3647 complete and 0 interrupted iterations
+warmup   [  40% ] 20 VUs   2.0s/5s
+steady • [   0% ] waiting  3.0s
+
+running (03.0s), 20/70 VUs, 5301 complete and 0 interrupted iterations
+warmup   [  60% ] 20 VUs   3.0s/5s
+steady • [   0% ] waiting  2.0s
+
+running (04.0s), 20/70 VUs, 6866 complete and 0 interrupted iterations
+warmup   [  80% ] 20 VUs   4.0s/5s
+steady • [   0% ] waiting  1.0s
+
+running (05.0s), 20/70 VUs, 8594 complete and 0 interrupted iterations
+warmup   [ 100% ] 20 VUs   5.0s/5s
+steady • [   0% ] waiting  0.0s
+
+running (06.0s), 50/70 VUs, 9963 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [   7% ] 50 VUs  01.0s/15s
+
+running (07.0s), 50/70 VUs, 11616 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  13% ] 50 VUs  02.0s/15s
+
+running (08.0s), 50/70 VUs, 13437 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  20% ] 50 VUs  03.0s/15s
+
+running (09.0s), 50/70 VUs, 14825 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  27% ] 50 VUs  04.0s/15s
+
+running (10.0s), 50/70 VUs, 16079 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  33% ] 50 VUs  05.0s/15s
+
+running (11.0s), 50/70 VUs, 17840 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  40% ] 50 VUs  06.0s/15s
+
+running (12.0s), 50/70 VUs, 19539 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  47% ] 50 VUs  07.0s/15s
+
+running (13.0s), 50/70 VUs, 21378 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  53% ] 50 VUs  08.0s/15s
+
+running (14.0s), 50/70 VUs, 23286 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  60% ] 50 VUs  09.0s/15s
+
+running (15.0s), 50/70 VUs, 25133 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  67% ] 50 VUs  10.0s/15s
+
+running (16.0s), 50/70 VUs, 27195 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  73% ] 50 VUs  11.0s/15s
+
+running (17.0s), 50/70 VUs, 28991 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  80% ] 50 VUs  12.0s/15s
+
+running (18.0s), 50/70 VUs, 30373 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  87% ] 50 VUs  13.0s/15s
+
+running (19.0s), 50/70 VUs, 31853 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [  93% ] 50 VUs  14.0s/15s
+
+running (20.0s), 50/70 VUs, 33444 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady   [ 100% ] 50 VUs  15.0s/15s
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 33509   1673.502545/s
+    checks_succeeded...: 100.00% 33509 out of 33509
+    checks_failed......: 0.00%   0 out of 33509
+
+    ✓ status 200
+
+    HTTP
+    http_req_duration..............: min=3.93ms avg=25.3ms  med=25.34ms p(90)=36.9ms  p(95)=44.07ms p(99)=70.81ms max=194.15ms
+      { expected_response:true }...: min=3.93ms avg=25.3ms  med=25.34ms p(90)=36.9ms  p(95)=44.07ms p(99)=70.81ms max=194.15ms
+    http_req_failed................: 0.00%  0 out of 33509
+    http_reqs......................: 33509  1673.502545/s
+
+    EXECUTION
+    iteration_duration.............: min=3.97ms avg=25.38ms med=25.41ms p(90)=37.02ms p(95)=44.18ms p(99)=70.94ms max=194.31ms
+    iterations.....................: 33509  1673.502545/s
+    vus............................: 50     min=20         max=50
+    vus_max........................: 70     min=70         max=70
+
+    NETWORK
+    data_received..................: 379 MB 19 MB/s
+    data_sent......................: 7.3 MB 366 kB/s
+
+
+
+
+running (20.0s), 00/70 VUs, 33509 complete and 0 interrupted iterations
+warmup ✓ [ 100% ] 20 VUs  5s
+steady ✓ [ 100% ] 50 VUs  15s

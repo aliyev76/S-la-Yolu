@@ -1,0 +1,355 @@
+{
+  "routes": [
+    {
+      "id": "a1b2c3d4-e5f6-4a5b-8c7d-9e0f1a2b3c4d",
+      "name": "Klasik Hat: Macaristan & Sırbistan (E75/E80)",
+      "origin": "München",
+      "destination": "Kapıkule (Edirne)",
+      "distanceKm": 1920,
+      "durationHours": 21.5,
+      "isScenic": false,
+      "description": "Standart uluslararası otoyol transit koridoru.",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.582,
+            48.1351
+          ],
+          [
+            13.055,
+            47.8095
+          ],
+          [
+            14.2858,
+            48.3069
+          ],
+          [
+            16.3738,
+            48.2082
+          ],
+          [
+            17.6351,
+            47.6875
+          ],
+          [
+            19.0402,
+            47.4979
+          ],
+          [
+            19.6913,
+            46.9075
+          ],
+          [
+            19.6667,
+            46.1
+          ],
+          [
+            19.8335,
+            45.2671
+          ],
+          [
+            20.4489,
+            44.7866
+          ],
+          [
+            21.8958,
+            43.3209
+          ],
+          [
+            22.5856,
+            43.1531
+          ],
+          [
+            22.8286,
+            42.9986
+          ],
+          [
+            23.3219,
+            42.6977
+          ],
+          [
+            24.3333,
+            42.2
+          ],
+          [
+            24.7453,
+            42.1354
+          ],
+          [
+            25.5556,
+            41.9344
+          ],
+          [
+            26.1167,
+            41.7667
+          ],
+          [
+            26.3556,
+            41.7167
+          ]
+        ]
+      }
+    },
+    {
+      "id": "b2c3d4e5-f6a7-4b6c-9d8e-0f1a2b3c4d5e",
+      "name": "Hırvatistan & Slovenya Hattı (Horgoş Alternatifi)",
+      "origin": "München",
+      "destination": "Kapıkule (Edirne)",
+      "distanceKm": 1985,
+      "durationHours": 21.5,
+      "isScenic": true,
+      "description": "Horgoş (HU-RS) kapısı aşırı yoğun olduğunda Slovenya ve Hırvatistan (Batrovci) üzerinden alternatif otoyol hattı.",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.582,
+            48.1351
+          ],
+          [
+            13.055,
+            47.8095
+          ],
+          [
+            13.8506,
+            46.6111
+          ],
+          [
+            14.5058,
+            46.0569
+          ],
+          [
+            15.9819,
+            45.815
+          ],
+          [
+            18.0156,
+            45.1603
+          ],
+          [
+            19.1069,
+            45.0528
+          ],
+          [
+            20.4489,
+            44.7866
+          ],
+          [
+            21.8958,
+            43.3209
+          ],
+          [
+            22.8286,
+            42.9986
+          ],
+          [
+            23.3219,
+            42.6977
+          ],
+          [
+            24.7453,
+            42.1354
+          ],
+          [
+            26.3556,
+            41.7167
+          ]
+        ]
+      }
+    },
+    {
+      "id": "c3d4e5f6-a7b8-4c7d-ae9f-1a2b3c4d5e6f",
+      "name": "Makedonya & Yunanistan Hattı (İpsala Alternatifi)",
+      "origin": "München",
+      "destination": "İpsala (Edirne)",
+      "distanceKm": 2120,
+      "durationHours": 22.5,
+      "isScenic": true,
+      "description": "Bulgaristan ve Kapıkule yoğunluğundan kaçınmak için Makedonya ve Yunanistan Egnatia otoyolundan İpsala girişi.",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.582,
+            48.1351
+          ],
+          [
+            16.3738,
+            48.2082
+          ],
+          [
+            19.0402,
+            47.4979
+          ],
+          [
+            19.9744,
+            46.178
+          ],
+          [
+            20.4489,
+            44.7866
+          ],
+          [
+            21.8958,
+            43.3209
+          ],
+          [
+            21.4254,
+            41.9981
+          ],
+          [
+            22.5675,
+            41.1325
+          ],
+          [
+            22.9444,
+            40.6401
+          ],
+          [
+            24.4128,
+            40.9396
+          ],
+          [
+            25.8739,
+            40.8457
+          ],
+          [
+            26.3323,
+            40.941
+          ]
+        ]
+      }
+    }
+  ],
+  "gates": [
+    {
+      "id": "a1eb2346-848a-41d4-b74f-2c7fcb0cbd3e",
+      "name": "Batrovci / Bajakovo",
+      "from_country": "HR",
+      "to_country": "RS",
+      "is_schengen_border": false,
+      "status_alert": "BUSY",
+      "wait_time_minutes_outbound": 42,
+      "wait_time_minutes_inbound": 60,
+      "open_lanes": 5,
+      "last_updated": "2026-12-01T08:04:09.403Z",
+      "coordinates": {
+        "lat": 45.05,
+        "lon": 19.1
+      }
+    },
+    {
+      "id": "6c23cbc2-9fe3-443b-8ff1-9d39613ecaee",
+      "name": "Dereköy / Malko Tarnovo",
+      "from_country": "BG",
+      "to_country": "TR",
+      "is_schengen_border": true,
+      "status_alert": "NORMAL",
+      "wait_time_minutes_outbound": 15,
+      "wait_time_minutes_inbound": 30,
+      "open_lanes": 2,
+      "last_updated": "2026-11-02T13:27:35.785Z",
+      "coordinates": {
+        "lat": 41.975,
+        "lon": 27.469444
+      }
+    },
+    {
+      "id": "5916d380-c513-47ab-82dd-bb027dd2a802",
+      "name": "Gradina / Kalotina",
+      "from_country": "RS",
+      "to_country": "BG",
+      "is_schengen_border": false,
+      "status_alert": "HEAVY_DELAY",
+      "wait_time_minutes_outbound": 54,
+      "wait_time_minutes_inbound": 90,
+      "open_lanes": 6,
+      "last_updated": "2026-12-20T17:20:12.748Z",
+      "coordinates": {
+        "lat": 42.998611,
+        "lon": 22.828611
+      }
+    },
+    {
+      "id": "25914084-5006-4152-bc71-fc1d2a82fb27",
+      "name": "Hamzabeyli / Lesovo",
+      "from_country": "BG",
+      "to_country": "TR",
+      "is_schengen_border": true,
+      "status_alert": "BUSY",
+      "wait_time_minutes_outbound": 20,
+      "wait_time_minutes_inbound": 45,
+      "open_lanes": 4,
+      "last_updated": "2026-11-02T13:27:35.785Z",
+      "coordinates": {
+        "lat": 41.966667,
+        "lon": 26.633333
+      }
+    },
+    {
+      "id": "243b7091-63a1-47f6-8d48-2b0f951174e1",
+      "name": "Horgoš / Röszke",
+      "from_country": "HU",
+      "to_country": "RS",
+      "is_schengen_border": false,
+      "status_alert": "HEAVY_DELAY",
+      "wait_time_minutes_outbound": 55,
+      "wait_time_minutes_inbound": 150,
+      "open_lanes": 6,
+      "last_updated": "2026-12-23T13:38:57.165Z",
+      "coordinates": {
+        "lat": 46.175,
+        "lon": 19.983333
+      }
+    },
+    {
+      "id": "e89e0020-78c5-4bd6-b1f7-5fcbd33fc447",
+      "name": "İpsala / Kipi",
+      "from_country": "GR",
+      "to_country": "TR",
+      "is_schengen_border": true,
+      "status_alert": "NORMAL",
+      "wait_time_minutes_outbound": 25,
+      "wait_time_minutes_inbound": 40,
+      "open_lanes": 5,
+      "last_updated": "2026-11-02T13:27:35.785Z",
+      "coordinates": {
+        "lat": 40.925,
+        "lon": 26.380556
+      }
+    },
+    {
+      "id": "47f7f6ae-c988-448a-877f-93e40b0b0bf1",
+      "name": "Kapıkule / Kapitan Andreevo",
+      "from_country": "BG",
+      "to_country": "TR",
+      "is_schengen_border": true,
+      "status_alert": "HEAVY_DELAY",
+      "wait_time_minutes_outbound": 45,
+      "wait_time_minutes_inbound": 120,
+      "open_lanes": 8,
+      "last_updated": "2026-12-01T12:12:53.699Z",
+      "coordinates": {
+        "lat": 41.716667,
+        "lon": 26.355556
+      }
+    },
+    {
+      "id": "d3c8ed26-2fe1-4656-ac7d-c372a4cfd14a",
+      "name": "Tabanovce / Preševo",
+      "from_country": "RS",
+      "to_country": "MK",
+      "is_schengen_border": false,
+      "status_alert": "NORMAL",
+      "wait_time_minutes_outbound": 20,
+      "wait_time_minutes_inbound": 35,
+      "open_lanes": 4,
+      "last_updated": "2026-11-02T13:27:35.785Z",
+      "coordinates": {
+        "lat": 42.227778,
+        "lon": 21.7
+      }
+    }
+  ]
+}

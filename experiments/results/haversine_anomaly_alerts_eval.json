@@ -1,0 +1,321 @@
+{
+  "generated_at": "2026-12-30T10:18:53.532Z",
+  "haversine_accuracy": {
+    "route_vertices_count": 19,
+    "pilot_17_pois": {
+      "current_vertex_only": {
+        "n": 17,
+        "mae_m": 4244.5,
+        "rmse_m": 10716.8,
+        "signed_bias_m": 4231,
+        "p50_abs_err_m": 89.8,
+        "p95_abs_err_m": 39937.6,
+        "max_abs_err_m": 39937.6
+      },
+      "proposed_point_to_segment": {
+        "n": 17,
+        "mae_m": 51.9,
+        "rmse_m": 100.4,
+        "signed_bias_m": -45.6,
+        "p50_abs_err_m": 7.7,
+        "p95_abs_err_m": 277.4,
+        "max_abs_err_m": 277.4
+      },
+      "sample_rows": [
+        {
+          "name": "İstanbul Restoran & Motel (Sıla Yolu Türk Tesisleri)",
+          "postgis_m": 0,
+          "vertex_haversine_m": 0,
+          "segment_haversine_m": 0,
+          "vertex_err_m": 0,
+          "segment_err_m": 0
+        },
+        {
+          "name": "AMSS 24/7 Sıla Yolu Oto Çekici ve Yol Yardımı",
+          "postgis_m": 0,
+          "vertex_haversine_m": 0,
+          "segment_haversine_m": 0,
+          "vertex_err_m": 0,
+          "segment_err_m": 0
+        },
+        {
+          "name": "Shell M5 Autópálya Pihenőhely",
+          "postgis_m": 0,
+          "vertex_haversine_m": 0,
+          "segment_haversine_m": 0,
+          "vertex_err_m": 0,
+          "segment_err_m": 0
+        },
+        {
+          "name": "Pazardzhik Trakia Dinlenme Tesisi ve Mescit",
+          "postgis_m": 0,
+          "vertex_haversine_m": 0,
+          "segment_haversine_m": 0,
+          "vertex_err_m": 0,
+          "segment_err_m": 0
+        },
+        {
+          "name": "UAB 24/7 Bulgaristan Oto Yol Yardımı & Çekici",
+          "postgis_m": 0,
+          "vertex_haversine_m": 0,
+          "segment_haversine_m": 0,
+          "vertex_err_m": 0,
+          "segment_err_m": 0
+        },
+        {
+          "name": "Charge&GO E75 Niş Süper Şarj İstasyonu (180 kW)",
+          "postgis_m": 178,
+          "vertex_haversine_m": 4884,
+          "segment_haversine_m": 108,
+          "vertex_err_m": 4706,
+          "segment_err_m": -70
+        },
+        {
+          "name": "Sıla Park Dinlenme Tesisi & Mescit",
+          "postgis_m": 472,
+          "vertex_haversine_m": 570,
+          "segment_haversine_m": 471,
+          "vertex_err_m": 98,
+          "segment_err_m": -1
+        },
+        {
+          "name": "Balkan Park Rest & Prayer Area",
+          "postgis_m": 906,
+          "vertex_haversine_m": 4197,
+          "segment_haversine_m": 898,
+          "vertex_err_m": 3291,
+          "segment_err_m": -8
+        },
+        {
+          "name": "Trugo & ZES Kapıkule Gümrük 180 kW Hızlı Şarj",
+          "postgis_m": 1405,
+          "vertex_haversine_m": 1404,
+          "segment_haversine_m": 1404,
+          "vertex_err_m": -1,
+          "segment_err_m": -1
+        },
+        {
+          "name": "Kapıkule Trakya Park Dinlenme ve Karşılama Tesisi",
+          "postgis_m": 1411,
+          "vertex_haversine_m": 1408,
+          "segment_haversine_m": 1408,
+          "vertex_err_m": -3,
+          "segment_err_m": -3
+        },
+        {
+          "name": "IONITY & Tesla Supercharger Parndorf A4 (350 kW)",
+          "postgis_m": 3603,
+          "vertex_haversine_m": 43541,
+          "segment_haversine_m": 3326,
+          "vertex_err_m": 39938,
+          "segment_err_m": -277
+        },
+        {
+          "name": "Eldrive A1 Trakia Plovdiv 300 kW Hızlı Şarj Hub",
+          "postgis_m": 8002,
+          "vertex_haversine_m": 8092,
+          "segment_haversine_m": 8012,
+          "vertex_err_m": 90,
+          "segment_err_m": 10
+        }
+      ]
+    },
+    "synthetic_1000_pois": {
+      "current_vertex_only": {
+        "n": 1000,
+        "mae_m": 21043.3,
+        "rmse_m": 28501.7,
+        "signed_bias_m": 21042.8,
+        "p50_abs_err_m": 16363.9,
+        "p95_abs_err_m": 61758.1,
+        "max_abs_err_m": 98183.5
+      },
+      "proposed_point_to_segment": {
+        "n": 1000,
+        "mae_m": 189.3,
+        "rmse_m": 263.2,
+        "signed_bias_m": -20.1,
+        "p50_abs_err_m": 128.1,
+        "p95_abs_err_m": 600,
+        "max_abs_err_m": 753.5
+      },
+      "buffer_classification_vertex_only": [
+        {
+          "buffer_m": 2000,
+          "tp": 5,
+          "fp": 0,
+          "fn": 133,
+          "tn": 862,
+          "precision": 1,
+          "recall": 0.0362,
+          "f1": 0.0699
+        },
+        {
+          "buffer_m": 5000,
+          "tp": 26,
+          "fp": 0,
+          "fn": 265,
+          "tn": 709,
+          "precision": 1,
+          "recall": 0.0893,
+          "f1": 0.164
+        },
+        {
+          "buffer_m": 10000,
+          "tp": 111,
+          "fp": 1,
+          "fn": 431,
+          "tn": 457,
+          "precision": 0.9911,
+          "recall": 0.2048,
+          "f1": 0.3394
+        },
+        {
+          "buffer_m": 20000,
+          "tp": 338,
+          "fp": 0,
+          "fn": 609,
+          "tn": 53,
+          "precision": 1,
+          "recall": 0.3569,
+          "f1": 0.5261
+        }
+      ],
+      "buffer_classification_point_to_segment": [
+        {
+          "buffer_m": 2000,
+          "tp": 132,
+          "fp": 6,
+          "fn": 6,
+          "tn": 856,
+          "precision": 0.9565,
+          "recall": 0.9565,
+          "f1": 0.9565
+        },
+        {
+          "buffer_m": 5000,
+          "tp": 288,
+          "fp": 3,
+          "fn": 3,
+          "tn": 706,
+          "precision": 0.9897,
+          "recall": 0.9897,
+          "f1": 0.9897
+        },
+        {
+          "buffer_m": 10000,
+          "tp": 536,
+          "fp": 11,
+          "fn": 6,
+          "tn": 447,
+          "precision": 0.9799,
+          "recall": 0.9889,
+          "f1": 0.9844
+        },
+        {
+          "buffer_m": 20000,
+          "tp": 944,
+          "fp": 3,
+          "fn": 3,
+          "tn": 50,
+          "precision": 0.9968,
+          "recall": 0.9968,
+          "f1": 0.9968
+        }
+      ]
+    }
+  },
+  "border_anomaly_simulation": {
+    "rule_formula": "B_eff = max(B_curr, 15); Quarantine iff w < 0 OR w > 720 OR |w - B_eff| > 2 * B_eff",
+    "draws_per_scenario": 2000,
+    "scenarios": {
+      "s1_normal_steady_b45_std12": {
+        "false_rejection_rate": 0,
+        "rejected": 0
+      },
+      "s2_extreme_spoof_b30_w120_720": {
+        "true_detection_rate": 1,
+        "false_acceptance_rate": 0
+      },
+      "s3_bounded_spoof_b15_w30_45": {
+        "true_detection_rate": 0,
+        "false_acceptance_rate": 1
+      },
+      "s4_legit_summer_surge_b15_to_90": {
+        "false_rejection_rate": 1,
+        "note": "Threshold ceiling 3*15=45 min falsely quarantines legitimate sudden 90-min surges"
+      },
+      "s5_legit_summer_surge_b45_to_150": {
+        "false_rejection_rate": 0.757,
+        "note": "Threshold ceiling 3*45=135 min quarantines reports >135 min during rapid build-up"
+      },
+      "s6_gradual_ramp_trace": [
+        {
+          "step": 1,
+          "baseline": 15,
+          "incoming": 40,
+          "quarantined": false
+        },
+        {
+          "step": 2,
+          "baseline": 40,
+          "incoming": 95,
+          "quarantined": false
+        },
+        {
+          "step": 3,
+          "baseline": 95,
+          "incoming": 180,
+          "quarantined": false
+        }
+      ]
+    }
+  },
+  "road_alerts_edge_cases": {
+    "ttl_audit_before_test": {
+      "total_rows": "4",
+      "active_rows": "0",
+      "expired_rows": "4"
+    },
+    "xss_payload_http_status": 400,
+    "duplicate_submission_http_status": 201,
+    "duplicate_deduplication_implemented": false,
+    "out_of_corridor_tokyo_http_status": 201,
+    "corridor_spatial_fence_on_alerts_implemented": false,
+    "repeated_unauth_confirm_counts": [
+      2,
+      3
+    ],
+    "confirm_sybil_guard_implemented": false
+  },
+  "offline_cache_footprint": {
+    "breakdown": {
+      "routes_3": {
+        "utf8_bytes": 1932,
+        "localstorage_utf16_bytes": 3800
+      },
+      "places_50km": {
+        "utf8_bytes": 13555,
+        "localstorage_utf16_bytes": 26894
+      },
+      "borders_8": {
+        "utf8_bytes": 2715,
+        "localstorage_utf16_bytes": 5418
+      },
+      "emergency_consulates_tow": {
+        "utf8_bytes": 3295,
+        "localstorage_utf16_bytes": 6464
+      },
+      "fuel_10_countries": {
+        "utf8_bytes": 2061,
+        "localstorage_utf16_bytes": 4026
+      },
+      "road_alerts": {
+        "utf8_bytes": 23,
+        "localstorage_utf16_bytes": 46
+      }
+    },
+    "total_utf8_kb": 23.03,
+    "total_localstorage_utf16_kb": 45.55
+  }
+}

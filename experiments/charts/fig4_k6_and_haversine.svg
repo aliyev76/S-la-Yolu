@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 215" width="100%" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;">
+<style>.t{font-family:-apple-system,Helvetica,Arial,sans-serif;}.ttl{font-size:9px;font-weight:800;fill:#0f172a;}.ax{font-size:7.4px;fill:#475569;}.val{font-size:7.2px;font-weight:700;fill:#0f172a;}</style>
+<text x="195" y="16" text-anchor="middle" class="t ttl">(a) Grafana k6 Latency: Cache ON vs. OFF (p50 / p95 / p99, ms)</text>
+<line x1="42" y1="172.0" x2="378" y2="172.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="37" y="174.5" text-anchor="end" class="t ax">0</text>
+<line x1="42" y1="141.7" x2="378" y2="141.7" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="37" y="144.2" text-anchor="end" class="t ax">20</text>
+<line x1="42" y1="111.4" x2="378" y2="111.4" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="37" y="113.9" text-anchor="end" class="t ax">40</text>
+<line x1="42" y1="81.1" x2="378" y2="81.1" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="37" y="83.6" text-anchor="end" class="t ax">60</text>
+<line x1="42" y1="50.7" x2="378" y2="50.7" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="37" y="53.2" text-anchor="end" class="t ax">80</text>
+<line x1="42" y1="28" x2="42" y2="172" stroke="#64748b"/>
+<line x1="42" y1="172" x2="378" y2="172" stroke="#64748b"/>
+<rect x="52" y="157.6" width="14" height="14.4" rx="1.5" fill="#0ea5e9"/>
+<rect x="68" y="144.8" width="14" height="27.2" rx="1.5" fill="#f59e0b"/>
+<rect x="84" y="125.9" width="14" height="46.1" rx="1.5" fill="#dc2626"/>
+<text x="91.0" y="122.9" text-anchor="middle" class="t val">30</text>
+<text x="75.0" y="182" text-anchor="middle" class="t ax">50 VU</text>
+<text x="75.0" y="191" text-anchor="middle" class="t ax">Cache ON</text>
+<rect x="118" y="133.6" width="14" height="38.4" rx="1.5" fill="#0ea5e9"/>
+<rect x="134" y="105.2" width="14" height="66.8" rx="1.5" fill="#f59e0b"/>
+<rect x="150" y="64.7" width="14" height="107.3" rx="1.5" fill="#dc2626"/>
+<text x="157.0" y="61.7" text-anchor="middle" class="t val">71</text>
+<text x="141.0" y="182" text-anchor="middle" class="t ax">50 VU</text>
+<text x="141.0" y="191" text-anchor="middle" class="t ax">Cache OFF</text>
+<rect x="184" y="146.1" width="14" height="25.9" rx="1.5" fill="#0ea5e9"/>
+<rect x="200" y="137.9" width="14" height="34.1" rx="1.5" fill="#f59e0b"/>
+<rect x="216" y="132.2" width="14" height="39.8" rx="1.5" fill="#dc2626"/>
+<text x="223.0" y="129.2" text-anchor="middle" class="t val">26</text>
+<text x="207.0" y="182" text-anchor="middle" class="t ax">100 VU</text>
+<text x="207.0" y="191" text-anchor="middle" class="t ax">Cache ON</text>
+<rect x="250" y="95.7" width="14" height="76.3" rx="1.5" fill="#0ea5e9"/>
+<rect x="266" y="69.1" width="14" height="102.9" rx="1.5" fill="#f59e0b"/>
+<rect x="282" y="39.7" width="14" height="132.3" rx="1.5" fill="#dc2626"/>
+<text x="289.0" y="36.7" text-anchor="middle" class="t val">87</text>
+<text x="273.0" y="182" text-anchor="middle" class="t ax">100 VU</text>
+<text x="273.0" y="191" text-anchor="middle" class="t ax">Cache OFF</text>
+<rect x="316" y="152.5" width="14" height="19.5" rx="1.5" fill="#0ea5e9"/>
+<rect x="332" y="140.6" width="14" height="31.4" rx="1.5" fill="#f59e0b"/>
+<rect x="348" y="127.4" width="14" height="44.6" rx="1.5" fill="#dc2626"/>
+<text x="355.0" y="124.4" text-anchor="middle" class="t val">29</text>
+<text x="339.0" y="182" text-anchor="middle" class="t ax">100 VU</text>
+<text x="339.0" y="191" text-anchor="middle" class="t ax">Mixed v2</text>
+<rect x="88" y="198" width="9" height="8" fill="#0ea5e9"/><text x="100" y="205" class="t ax">p50</text>
+<rect x="140" y="198" width="9" height="8" fill="#f59e0b"/><text x="152" y="205" class="t ax">p95</text>
+<rect x="192" y="198" width="9" height="8" fill="#dc2626"/><text x="204" y="205" class="t ax">p99 (0.00% err)</text>
+<line x1="392" y1="12" x2="392" y2="205" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="580" y="16" text-anchor="middle" class="t ttl">(b) Offline Corridor F1-Score vs. PostGIS Truth (1,000 POIs)</text>
+<line x1="435" y1="172.0" x2="742" y2="172.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="430" y="174.5" text-anchor="end" class="t ax">0.00</text>
+<line x1="435" y1="136.0" x2="742" y2="136.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="430" y="138.5" text-anchor="end" class="t ax">0.25</text>
+<line x1="435" y1="100.0" x2="742" y2="100.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="430" y="102.5" text-anchor="end" class="t ax">0.50</text>
+<line x1="435" y1="64.0" x2="742" y2="64.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="430" y="66.5" text-anchor="end" class="t ax">0.75</text>
+<line x1="435" y1="28.0" x2="742" y2="28.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="430" y="30.5" text-anchor="end" class="t ax">1.00</text>
+<line x1="435" y1="28" x2="435" y2="172" stroke="#64748b"/>
+<line x1="435" y1="172" x2="742" y2="172" stroke="#64748b"/>
+<rect x="453" y="161.9" width="24" height="10.1" rx="2" fill="#ef4444"/>
+<text x="465.0" y="158.9" text-anchor="middle" class="t val">0.07</text>
+<rect x="481" y="34.3" width="24" height="137.7" rx="2" fill="#16a34a"/>
+<text x="493.0" y="31.3" text-anchor="middle" class="t val">0.96</text>
+<text x="479.0" y="184" text-anchor="middle" class="t ax">2 km</text>
+<rect x="527" y="148.4" width="24" height="23.6" rx="2" fill="#ef4444"/>
+<text x="539.0" y="145.4" text-anchor="middle" class="t val">0.16</text>
+<rect x="555" y="29.5" width="24" height="142.5" rx="2" fill="#16a34a"/>
+<text x="567.0" y="26.5" text-anchor="middle" class="t val">0.99</text>
+<text x="553.0" y="184" text-anchor="middle" class="t ax">5 km</text>
+<rect x="601" y="123.1" width="24" height="48.9" rx="2" fill="#ef4444"/>
+<text x="613.0" y="120.1" text-anchor="middle" class="t val">0.34</text>
+<rect x="629" y="30.2" width="24" height="141.8" rx="2" fill="#16a34a"/>
+<text x="641.0" y="27.2" text-anchor="middle" class="t val">0.98</text>
+<text x="627.0" y="184" text-anchor="middle" class="t ax">10 km</text>
+<rect x="675" y="96.2" width="24" height="75.8" rx="2" fill="#ef4444"/>
+<text x="687.0" y="93.2" text-anchor="middle" class="t val">0.53</text>
+<rect x="703" y="28.5" width="24" height="143.5" rx="2" fill="#16a34a"/>
+<text x="715.0" y="25.5" text-anchor="middle" class="t val">1.00</text>
+<text x="701.0" y="184" text-anchor="middle" class="t ax">20 km</text>
+<rect x="438" y="198" width="9" height="8" fill="#ef4444"/><text x="450" y="205" class="t ax">Vertex-Only (MAE 21.0 km)</text>
+<rect x="582" y="198" width="9" height="8" fill="#16a34a"/><text x="594" y="205" class="t ax">Point-to-Segment (MAE 189 m)</text>
+</svg>

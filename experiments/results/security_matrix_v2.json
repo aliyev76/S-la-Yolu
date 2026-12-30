@@ -1,0 +1,193 @@
+{
+  "generated_at": "2026-12-30T10:21:17.993Z",
+  "git_commit": "96f961377e9d77b287b6ca4422de3194c8554ef9",
+  "summary": {
+    "total_cases": 18,
+    "passed": 18,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "id": "TC-01",
+      "category": "Infrastructure",
+      "precondition": "Docker PostGIS + Redis running",
+      "input": "GET /health",
+      "expected": "HTTP 200, postgis=HEALTHY & redis=HEALTHY",
+      "actual": "HTTP 200, postgis=HEALTHY, redis=HEALTHY",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-02",
+      "category": "HTTP Hardening",
+      "precondition": "Helmet middleware enabled",
+      "input": "Inspect response headers",
+      "expected": "CSP, XFO, nosniff, Permissions-Policy present",
+      "actual": "CSP=true, XFO=SAMEORIGIN, XCTO=nosniff, PP=true",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-03",
+      "category": "CORS Policy",
+      "precondition": "Allowlist configured",
+      "input": "Origin: https://evil-phishing.example",
+      "expected": "ACAO absent / not reflected",
+      "actual": "ACAO=null",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-04",
+      "category": "RBAC / Auth",
+      "precondition": "Anonymous caller",
+      "input": "POST /auth/register with role=\"ADMIN\"",
+      "expected": "HTTP 403 Forbidden",
+      "actual": "HTTP 403",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-05",
+      "category": "Spatial Query",
+      "precondition": "Route 1 seeded",
+      "input": "POST /places/along-route (10km, halal+prayer)",
+      "expected": "HTTP 200, GeoJSON FeatureCollection >= 5",
+      "actual": "HTTP 200, total=5",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-06",
+      "category": "Emergency GIS",
+      "precondition": "Belgrade GPS coords",
+      "input": "GET /emergency/nearest?lat=44.7866&lon=20.4489",
+      "expected": "Belgrad Embassy ranked #1 (<5km)",
+      "actual": "HTTP 200, #1=Belgrad (2859m)",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-07",
+      "category": "Border Telemetry",
+      "precondition": "8 gates seeded",
+      "input": "Compare OUTBOUND_TURKEY vs INBOUND_EUROPE",
+      "expected": "Distinct active_wait_time_minutes per direction",
+      "actual": "gates=8, directional_diff=true",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-08",
+      "category": "Geofence Defense",
+      "precondition": "Caller >12 km from gate",
+      "input": "POST /borders/telemetry (+0.12° lat)",
+      "expected": "HTTP 400 GEOFENCE_VIOLATION",
+      "actual": "HTTP 400, code=GEOFENCE_VIOLATION, dist=13339m",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-09",
+      "category": "Anomaly Quarantine",
+      "precondition": "Caller ~222 m from gate",
+      "input": "POST /borders/telemetry wait=720 min",
+      "expected": "HTTP 201, isQuarantined=true",
+      "actual": "HTTP 201, isQuarantined=true",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-10",
+      "category": "Voucher RBAC",
+      "precondition": "Valid HMAC voucher generated",
+      "input": "POST /vouchers/redeem as anonymous & TRAVELER",
+      "expected": "HTTP 401 (anon) & HTTP 403 (TRAVELER)",
+      "actual": "anon=401, traveler=403",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-11",
+      "category": "Concurrency / Replay",
+      "precondition": "10 parallel PARTNER requests on same HMAC",
+      "input": "10x concurrent POST /vouchers/redeem",
+      "expected": "Exactly 1x HTTP 200 + 9x rejected (HTTP 400)",
+      "actual": "200_count=1, rejected_400=9, raw=[200,400,400,400,400,400,400,400,400,400]",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-12",
+      "category": "Input / XSS Defense",
+      "precondition": "Authenticated FIELD_AGENT",
+      "input": "POST /places/onboard with <script> name",
+      "expected": "HTTP 400 validation error",
+      "actual": "HTTP 400",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-13",
+      "category": "Moderation Workflow",
+      "precondition": "FIELD_AGENT submits EV_CHARGING place",
+      "input": "POST /places/onboard -> GET /admin/places/pending",
+      "expected": "Status PENDING_VERIFICATION visible to ADMIN",
+      "actual": "placeId=4f6c4f95-f81d-4cca-ba94-d286313477a2, inPendingQueue=true",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-14",
+      "category": "GDPR / Privacy",
+      "precondition": "Fresh registered TRAVELER",
+      "input": "DELETE /auth/me -> GET /auth/me with old JWT",
+      "expected": "Zombie JWT HTTP 401 + pseudonymized GDPR_ACCOUNT_ERASED audit row",
+      "actual": "erased=true, zombie_http=401, gdpr_audit_rows=9",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-15",
+      "category": "v2 Road Alerts XSS",
+      "precondition": "Anonymous road alert submission",
+      "input": "POST /alerts with <svg onload=...> title",
+      "expected": "HTTP 400 validation rejection",
+      "actual": "HTTP 400",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-16",
+      "category": "v2 SQLi / Zod Guard",
+      "precondition": "Multi-route routeId parameter",
+      "input": "POST /places/along-route routeId=\"'; DROP TABLE...\"",
+      "expected": "HTTP 400 Zod UUID rejection",
+      "actual": "HTTP 400",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-17",
+      "category": "v2 External Feed",
+      "precondition": "Redis + Tolls.eu reachable",
+      "input": "GET /fuel/prices",
+      "expected": "HTTP 200, 10 corridor countries, live flag",
+      "actual": "HTTP 200, isLive=true, countries=10, asOf=21. December 2026",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-18",
+      "category": "Rate Limiting",
+      "precondition": "16 rapid bad logins to /auth/login",
+      "input": "16x parallel POST /auth/login",
+      "expected": ">=1 request throttled with HTTP 429",
+      "actual": "blocked_429=10/16",
+      "status": "PASS"
+    }
+  ],
+  "supply_chain_and_secrets": {
+    "scan_date": "2026-12-30T10:21:17.993Z",
+    "backend_npm_audit_vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 0,
+      "critical": 0,
+      "total": 1
+    },
+    "client_npm_audit_vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "gitleaks_summary": "\u001b[90m1:21PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m6 commits scanned.\u001b[0m\n\u001b[90m1:21PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~699285 bytes (699.28 KB) in 124ms\u001b[0m\n\u001b[90m1:21PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m"
+  }
+}

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 225" width="100%" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1"/>
+    </marker>
+  </defs>
+  <style>
+    .t { font-family: -apple-system, Helvetica, Arial, sans-serif; }
+    .hdr { font-size: 9.5px; font-weight: 800; fill: #ffffff; }
+    .bdy { font-size: 8px; fill: #1e293b; }
+    .sub { font-size: 7.2px; fill: #475569; }
+    .lbl { font-size: 7.2px; font-weight: 700; fill: #0369a1; }
+  </style>
+
+  <!-- Tier 1: Client -->
+  <rect x="10" y="14" width="168" height="196" rx="6" fill="#f8fafc" stroke="#1d4ed8" stroke-width="1.4"/>
+  <rect x="10" y="14" width="168" height="24" rx="5" fill="#1d4ed8"/>
+  <text x="94" y="29" text-anchor="middle" class="t hdr">Tier 1: Mobile-First Client</text>
+  <text x="18" y="51" class="t bdy" font-weight="700">Vite 8 + React 18 + TS + Leaflet</text>
+  <text x="18" y="63" class="t sub">• 390×844 Mobile &amp; 1440×900 Cockpit</text>
+  <text x="18" y="74" class="t sub">• Instant TR / DE / EN Localization</text>
+  <text x="18" y="85" class="t sub">• 3-Corridor Switcher &amp; EV Filter</text>
+  <text x="18" y="96" class="t sub">• Live Road Alerts &amp; Fuel Modal</text>
+  <text x="18" y="107" class="t sub">• 14-Pass Marker Deconfliction</text>
+  <rect x="18" y="118" width="152" height="50" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="24" y="131" class="t bdy" font-weight="700" fill="#1e40af">Offline Resilience Layer</text>
+  <text x="24" y="143" class="t sub">• localStorage (23.0 KB UTF-8)</text>
+  <text x="24" y="154" class="t sub">• Client Haversine Filter (Eq. 2)</text>
+  <text x="24" y="164" class="t sub">• Pre-cached SOS &amp; Consulates</text>
+  <text x="18" y="182" class="t sub" fill="#64748b">External Tiles: Esri Dark Gray</text>
+  <text x="18" y="193" class="t sub" fill="#64748b">Handoff: Google / Apple / Waze</text>
+  <text x="18" y="204" class="t sub" fill="#64748b">Video: YouTube-NoCookie (opt-in)</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="178" y1="88" x2="210" y2="88" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="194" y="79" text-anchor="middle" class="t lbl">REST</text>
+  <text x="194" y="101" text-anchor="middle" class="t sub">GeoJSON</text>
+
+  <!-- Tier 2: API -->
+  <rect x="212" y="14" width="182" height="196" rx="6" fill="#f8fafc" stroke="#0f766e" stroke-width="1.4"/>
+  <rect x="212" y="14" width="182" height="24" rx="5" fill="#0f766e"/>
+  <text x="303" y="29" text-anchor="middle" class="t hdr">Tier 2: API &amp; Domain Services</text>
+  <text x="220" y="51" class="t bdy" font-weight="700">Node.js 24 + Express + TypeScript</text>
+  <text x="220" y="63" class="t sub">• 27 REST Endpoints + /health</text>
+  <text x="220" y="74" class="t sub">• Helmet CSP/XFO + Strict CORS</text>
+  <text x="220" y="85" class="t sub">• Zod Schema &amp; ^[^&lt;&gt;]*$ XSS Guard</text>
+  <text x="220" y="96" class="t sub">• Argon2id (RFC 9106) + JWT (jti)</text>
+  <text x="220" y="107" class="t sub">• 4-Role RBAC (Traveler–Admin)</text>
+  <rect x="220" y="117" width="166" height="85" rx="4" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="226" y="130" class="t bdy" font-weight="700" fill="#115e59">Core Domain Engines (v2.0)</text>
+  <text x="226" y="142" class="t sub">1. Multi-Corridor Buffer Engine</text>
+  <text x="226" y="153" class="t sub">2. 5 km Geofence + Outlier Quarantine</text>
+  <text x="226" y="164" class="t sub">3. HMAC-SHA256 Single-Use QR Engine</text>
+  <text x="226" y="175" class="t sub">4. Tolls.eu Fuel Parser + Fallback</text>
+  <text x="226" y="186" class="t sub">5. Crowdsourced Alerts (6h TTL)</text>
+  <text x="226" y="197" class="t sub">6. GDPR Art. 17 Erasure + Audit Log</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="394" y1="74" x2="430" y2="74" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="412" y="66" text-anchor="middle" class="t lbl">SQL</text>
+  <line x1="394" y1="158" x2="430" y2="158" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arrb)" marker-start="url(#arrb)"/>
+  <text x="412" y="150" text-anchor="middle" class="t lbl">Cache</text>
+
+  <!-- Tier 3: PostGIS -->
+  <rect x="432" y="14" width="166" height="114" rx="6" fill="#f8fafc" stroke="#4338ca" stroke-width="1.4"/>
+  <rect x="432" y="14" width="166" height="24" rx="5" fill="#4338ca"/>
+  <text x="515" y="29" text-anchor="middle" class="t hdr">Tier 3: Spatial Database</text>
+  <text x="440" y="51" class="t bdy" font-weight="700">PostgreSQL 16.4 + PostGIS 3.4.3</text>
+  <text x="440" y="63" class="t sub">• 11 Tables, 34 Indexes (127.0.0.1)</text>
+  <text x="440" y="74" class="t sub">• 3 Routes → 13 route_segments</text>
+  <text x="440" y="85" class="t sub">• GiST on GEOGRAPHY(SRID 4326)</text>
+  <text x="440" y="96" class="t sub">• GIN on JSONB cultural/EV attrs</text>
+  <text x="440" y="107" class="t sub">• 17 Active POIs (7 EV), 8 Gates,</text>
+  <text x="440" y="118" class="t sub">  6 Consulates, alerts, audit_logs</text>
+
+  <!-- Tier 4: Redis -->
+  <rect x="432" y="136" width="166" height="74" rx="6" fill="#f8fafc" stroke="#b91c1c" stroke-width="1.4"/>
+  <rect x="432" y="136" width="166" height="22" rx="5" fill="#b91c1c"/>
+  <text x="515" y="150" text-anchor="middle" class="t hdr">Tier 4: Redis 7.4.12 Cache</text>
+  <text x="440" y="169" class="t sub">• Password Auth (--requirepass)</text>
+  <text x="440" y="180" class="t sub">• Corridor (5m), Borders (60s),</text>
+  <text x="440" y="191" class="t sub">  Fuel (6h), Alerts (30s) TTLs</text>
+  <text x="440" y="202" class="t sub">• Rate Limits + jwt:revoked:{jti}</text>
+
+  <!-- External Sources Column -->
+  <line x1="598" y1="173" x2="624" y2="173" stroke="#0369a1" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arrb)"/>
+  <rect x="626" y="14" width="124" height="90" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+  <rect x="626" y="14" width="124" height="22" rx="5" fill="#d97706"/>
+  <text x="688" y="28" text-anchor="middle" class="t hdr">Research &amp; Survey</text>
+  <text x="633" y="48" class="t bdy" font-weight="700">Anketör (anketor.org)</text>
+  <text x="633" y="60" class="t sub">• Draft ID: 309 (Planned)</text>
+  <text x="633" y="71" class="t sub">• 17 Items, 3 Sections</text>
+  <text x="633" y="82" class="t sub">• Target N = 1,000</text>
+  <text x="633" y="93" class="t sub">• Pending AYBU Ethics</text>
+
+  <rect x="626" y="114" width="124" height="96" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+  <rect x="626" y="114" width="124" height="22" rx="5" fill="#0284c7"/>
+  <text x="688" y="128" text-anchor="middle" class="t hdr">External Feeds</text>
+  <text x="633" y="148" class="t bdy" font-weight="700">Tolls.eu Fuel Prices</text>
+  <text x="633" y="160" class="t sub">• 10 Countries (DE–TR)</text>
+  <text x="633" y="171" class="t sub">• 6h Redis + 7s Fallback</text>
+  <text x="633" y="185" class="t bdy" font-weight="700">Esri / Netlify Edge</text>
+  <text x="633" y="197" class="t sub">• Dark Gray Base Tiles</text>
+</svg>
