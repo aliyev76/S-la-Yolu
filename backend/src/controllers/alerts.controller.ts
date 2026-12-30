@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import crypto from 'crypto';
 import { z } from 'zod';
 import { pool } from '../config/db';
 import { redis } from '../config/redis';
@@ -6,6 +7,9 @@ import { AuthenticatedRequest } from '../middlewares/auth.middleware';
 
 const ALERTS_CACHE_KEY = 'road_alerts:active:v1';
 const NO_HTML_REGEX = /^[^<>]*$/;
+const CORRIDOR_FENCE_METERS = 25000;
+const DEDUP_RADIUS_METERS = 1000;
+const DEDUP_WINDOW_MINUTES = 30;
 
 const createAlertSchema = z.object({
   alertType: z.enum(['POLICE', 'ROADWORK', 'ROAD_CLOSURE', 'ACCIDENT']),
@@ -112,6 +116,48 @@ export async function createRoadAlert(req: AuthenticatedRequest, res: Response):
     const d = parsed.data;
     const reporter = d.reporterName || (req.user?.email ? req.user.email.split('@')[0] : 'Sıla Yolu Sürücüsü');
 
+    // 1. Corridor spatial fence: reject points >25 km away from all active Sıla Yolu corridors
+    const fenceRes = await pool.query(
+      `
+      SELECT MIN(ST_Distance(geom, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography)) AS min_dist_m
+      FROM route_segments;
+      `,
+      [d.longitude, d.latitude]
+    );
+    const minCorridorDist = Number(fenceRes.rows[0]?.min_dist_m ?? Infinity);
+    if (!Number.isFinite(minCorridorDist) || minCorridorDist > CORRIDOR_FENCE_METERS) {
+      const kmAway = (minCorridorDist / 1000).toFixed(1).replace('.', ',');
+      res.status(400).json({
+        error: 'OUT_OF_CORRIDOR',
+        message: `Bildirim konumu Sıla Yolu otoyol koridorlarından ${kmAway} km uzakta. Yalnızca güzergâha en fazla 25 km mesafedeki yol bildirimleri kabul edilir.`,
+        distanceMeters: Math.round(minCorridorDist),
+      });
+      return;
+    }
+
+    // 2. Spatial-temporal deduplication: reject duplicate same-type alert within 1,000 m & 30 min
+    const dupRes = await pool.query(
+      `
+      SELECT id, title, confirmations
+      FROM road_alerts
+      WHERE alert_type = $1
+        AND expires_at > NOW()
+        AND created_at > NOW() - ($4::int * INTERVAL '1 minute')
+        AND ST_DWithin(coordinates, ST_SetSRID(ST_MakePoint($2, $3), 4326)::geography, $5)
+      ORDER BY created_at DESC
+      LIMIT 1;
+      `,
+      [d.alertType, d.longitude, d.latitude, DEDUP_WINDOW_MINUTES, DEDUP_RADIUS_METERS]
+    );
+    if (dupRes.rows.length > 0) {
+      res.status(409).json({
+        error: 'DUPLICATE_ALERT',
+        message: 'Bu noktada aynı türde aktif bir yol bildirimi zaten mevcut. Yeni kayıt yerine mevcut bildirimi "+1 Hâlâ Orada" ile doğrulayabilirsiniz.',
+        existingAlertId: dupRes.rows[0].id,
+      });
+      return;
+    }
+
     const result = await pool.query(
       `
       INSERT INTO road_alerts (
@@ -171,9 +217,29 @@ export async function createRoadAlert(req: AuthenticatedRequest, res: Response):
   }
 }
 
-export async function confirmRoadAlert(req: Request, res: Response): Promise<void> {
+export async function confirmRoadAlert(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
     const id = req.params.id;
+    // Idempotent Sybil guard: one confirmation per user or per hashed (IP + User-Agent) per alert TTL
+    const rawActor = req.user?.userId
+      ? `uid:${req.user.userId}`
+      : `anon:${req.ip || 'unknown'}|${req.headers['user-agent'] || ''}`;
+    const actorHash = crypto.createHash('sha256').update(rawActor).digest('hex').slice(0, 24);
+    const lockKey = `alert:confirmed:${id}:${actorHash}`;
+
+    try {
+      const acquired = await redis.set(lockKey, '1', 'EX', 21600, 'NX');
+      if (!acquired) {
+        res.status(409).json({
+          error: 'ALREADY_CONFIRMED',
+          message: 'Bu yol bildirimini zaten doğruladınız.',
+        });
+        return;
+      }
+    } catch {
+      // fallback if redis momentarily unavailable
+    }
+
     const result = await pool.query(
       `
       UPDATE road_alerts

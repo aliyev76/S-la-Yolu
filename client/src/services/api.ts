@@ -25,6 +25,7 @@ const CACHE_KEY_BORDERS = 'silayolu_cache_borders';
 const CACHE_KEY_EMERGENCY = 'silayolu_cache_emergency';
 const CACHE_KEY_ALERTS = 'silayolu_cache_road_alerts';
 const CACHE_KEY_FUEL = 'silayolu_cache_fuel_prices';
+const CACHE_KEY_UPDATED_AT = 'silayolu_cache_updated_at';
 const STORAGE_KEY_TOKEN = 'silayolu_jwt_token';
 const STORAGE_KEY_USER = 'silayolu_auth_user';
 
@@ -41,11 +42,29 @@ export class SilaYoluApiService {
 
   public static getOfflineCacheSizeLabel(): string {
     let bytes = 0;
-    for (const key of [CACHE_KEY_ROUTE, CACHE_KEY_PLACES, CACHE_KEY_BORDERS, CACHE_KEY_EMERGENCY]) {
+    for (const key of [
+      CACHE_KEY_ROUTE,
+      CACHE_KEY_ALL_ROUTES,
+      CACHE_KEY_PLACES,
+      CACHE_KEY_BORDERS,
+      CACHE_KEY_EMERGENCY,
+      CACHE_KEY_ALERTS,
+      CACHE_KEY_FUEL,
+    ]) {
       const val = localStorage.getItem(key);
       if (val) bytes += val.length * 2;
     }
     return bytes >= 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${bytes} B`;
+  }
+
+  public static getOfflineCacheUpdatedLabel(): string {
+    const raw = localStorage.getItem(CACHE_KEY_UPDATED_AT);
+    if (!raw) return 'Henüz senkronize edilmedi';
+    try {
+      return new Date(raw).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    } catch {
+      return 'Güncel';
+    }
   }
 
   public static getToken(): string | null {
@@ -217,6 +236,7 @@ export class SilaYoluApiService {
       ]);
       if (places50k) localStorage.setItem(CACHE_KEY_PLACES, JSON.stringify(places50k));
       if (emergencyDefault) localStorage.setItem(CACHE_KEY_EMERGENCY, JSON.stringify(emergencyDefault));
+      localStorage.setItem(CACHE_KEY_UPDATED_AT, new Date().toISOString());
     } catch {
       // ignore
     }
@@ -311,7 +331,7 @@ export class SilaYoluApiService {
         Array.isArray(body.details) && body.details[0]?.message
           ? body.details[0].message
           : null;
-      throw new Error(detail || body.error || 'Yol bildirimi kaydedilemedi.');
+      throw new Error(detail || body.message || body.error || 'Yol bildirimi kaydedilemedi.');
     }
     return body;
   }
@@ -328,7 +348,7 @@ export class SilaYoluApiService {
     });
     const body = await res.json();
     if (!res.ok) {
-      throw new Error(body.error || 'Bildirim onaylanamadı.');
+      throw new Error(body.message || body.error || 'Bildirim onaylanamadı.');
     }
     return body;
   }

@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-12-30T12:28:07.385Z",
+  "total_devices": 3,
+  "passed_devices": 3,
+  "results": [
+    {
+      "device": "Desktop_1440x900",
+      "viewport": "1440x900",
+      "cache_populated": true,
+      "offline_banner_auto_triggered": true,
+      "offline_crosstrack_ev_parndorf_found_at_10km": true,
+      "offline_emergency_consulate_accessible": true,
+      "reconnect_auto_resync_triggered": true,
+      "elapsed_ms": 6292,
+      "passed": true
+    },
+    {
+      "device": "iPhone_390x844",
+      "viewport": "390x844",
+      "cache_populated": true,
+      "offline_banner_auto_triggered": true,
+      "offline_crosstrack_ev_parndorf_found_at_10km": true,
+      "offline_emergency_consulate_accessible": true,
+      "reconnect_auto_resync_triggered": true,
+      "elapsed_ms": 6042,
+      "passed": true
+    },
+    {
+      "device": "Android_360x800",
+      "viewport": "360x800",
+      "cache_populated": true,
+      "offline_banner_auto_triggered": true,
+      "offline_crosstrack_ev_parndorf_found_at_10km": true,
+      "offline_emergency_consulate_accessible": true,
+      "reconnect_auto_resync_triggered": true,
+      "elapsed_ms": 6209,
+      "passed": true
+    }
+  ]
+}

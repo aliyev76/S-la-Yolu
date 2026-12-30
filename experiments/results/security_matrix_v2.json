@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-30T10:21:17.993Z",
-  "git_commit": "96f961377e9d77b287b6ca4422de3194c8554ef9",
+  "generated_at": "2026-12-30T12:28:11.346Z",
+  "git_commit": "cb76300fc9305abd9612c13ed563aa73550063a1",
   "summary": {
-    "total_cases": 18,
-    "passed": 18,
+    "total_cases": 22,
+    "passed": 22,
     "failed": 0
   },
   "cases": [
@@ -103,7 +103,7 @@
       "precondition": "10 parallel PARTNER requests on same HMAC",
       "input": "10x concurrent POST /vouchers/redeem",
       "expected": "Exactly 1x HTTP 200 + 9x rejected (HTTP 400)",
-      "actual": "200_count=1, rejected_400=9, raw=[200,400,400,400,400,400,400,400,400,400]",
+      "actual": "200_count=1, rejected_400=9, raw=[400,200,400,400,400,400,400,400,400,400]",
       "status": "PASS"
     },
     {
@@ -121,7 +121,7 @@
       "precondition": "FIELD_AGENT submits EV_CHARGING place",
       "input": "POST /places/onboard -> GET /admin/places/pending",
       "expected": "Status PENDING_VERIFICATION visible to ADMIN",
-      "actual": "placeId=4f6c4f95-f81d-4cca-ba94-d286313477a2, inPendingQueue=true",
+      "actual": "placeId=b975aff4-36c7-4399-ab5e-6718382511ea, inPendingQueue=true",
       "status": "PASS"
     },
     {
@@ -130,7 +130,7 @@
       "precondition": "Fresh registered TRAVELER",
       "input": "DELETE /auth/me -> GET /auth/me with old JWT",
       "expected": "Zombie JWT HTTP 401 + pseudonymized GDPR_ACCOUNT_ERASED audit row",
-      "actual": "erased=true, zombie_http=401, gdpr_audit_rows=9",
+      "actual": "erased=true, zombie_http=401, gdpr_audit_rows=10",
       "status": "PASS"
     },
     {
@@ -162,6 +162,42 @@
     },
     {
       "id": "TC-18",
+      "category": "v2.1 Alert Geofence",
+      "precondition": "Point >25 km from all 3 corridors",
+      "input": "POST /alerts (Tokyo 35.68, 139.65)",
+      "expected": "HTTP 400 OUT_OF_CORRIDOR",
+      "actual": "HTTP 400, code=OUT_OF_CORRIDOR",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-19",
+      "category": "v2.1 Alert Dedup",
+      "precondition": "Same alertType within 1 km & 30 min",
+      "input": "2x POST /alerts at E75 Niš",
+      "expected": "1st HTTP 201, 2nd HTTP 409 DUPLICATE_ALERT",
+      "actual": "1st=201, 2nd=409 (DUPLICATE_ALERT)",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-20",
+      "category": "v2.1 Confirm Sybil",
+      "precondition": "Same authenticated TRAVELER confirms twice",
+      "input": "2x POST /alerts/:id/confirm",
+      "expected": "1st HTTP 200, 2nd HTTP 409 ALREADY_CONFIRMED",
+      "actual": "1st=200, 2nd=409 (ALREADY_CONFIRMED)",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-21",
+      "category": "v2.1 Surge Consensus",
+      "precondition": "Baseline=15m; 3 distinct drivers report 95/100/105m",
+      "input": "3x POST /borders/telemetry (distinct users)",
+      "expected": "1st & 2nd quarantined; 3rd auto-promotes median=100m",
+      "actual": "[{\"q\":true,\"promoted\":false},{\"q\":true,\"promoted\":false},{\"q\":false,\"promoted\":true,\"eff\":100}]",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-22",
       "category": "Rate Limiting",
       "precondition": "16 rapid bad logins to /auth/login",
       "input": "16x parallel POST /auth/login",
@@ -171,14 +207,14 @@
     }
   ],
   "supply_chain_and_secrets": {
-    "scan_date": "2026-12-30T10:21:17.993Z",
+    "scan_date": "2026-12-30T12:28:11.347Z",
     "backend_npm_audit_vulnerabilities": {
       "info": 0,
       "low": 0,
-      "moderate": 1,
+      "moderate": 0,
       "high": 0,
       "critical": 0,
-      "total": 1
+      "total": 0
     },
     "client_npm_audit_vulnerabilities": {
       "info": 0,
@@ -188,6 +224,6 @@
       "critical": 0,
       "total": 0
     },
-    "gitleaks_summary": "\u001b[90m1:21PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m6 commits scanned.\u001b[0m\n\u001b[90m1:21PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~699285 bytes (699.28 KB) in 124ms\u001b[0m\n\u001b[90m1:21PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m"
+    "gitleaks_summary": "\u001b[90m3:28PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m7 commits scanned.\u001b[0m\n\u001b[90m3:28PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~1008391 bytes (1.01 MB) in 159ms\u001b[0m\n\u001b[90m3:28PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m"
   }
 }

@@ -52,7 +52,10 @@ export const App: React.FC = () => {
 
   const [lang, setLang] = useState<LangCode>('TR');
   const [juryMode, setJuryMode] = useState<boolean>(false);
-  const [isOffline, setIsOffline] = useState<boolean>(false);
+  const [isOffline, setIsOffline] = useState<boolean>(
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
+  const [reconnectedBanner, setReconnectedBanner] = useState<boolean>(false);
   const [mobileTab, setMobileTab] = useState<'MAP' | 'STOPS' | 'BORDERS'>('MAP');
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(() =>
     SilaYoluApiService.getStoredUser()
@@ -102,8 +105,37 @@ export const App: React.FC = () => {
       setCurrentUser(null);
       setIsAuthOpen(true);
     };
+    const onBrowserOffline = () => {
+      SilaYoluApiService.setOfflineMode(true);
+      setIsOffline(true);
+      setReconnectedBanner(false);
+    };
+    const onBrowserOnline = async () => {
+      SilaYoluApiService.setOfflineMode(false);
+      setIsOffline(false);
+      setReconnectedBanner(true);
+      try {
+        const [gates, alerts] = await Promise.all([
+          SilaYoluApiService.getBorderStatuses('OUTBOUND_TURKEY'),
+          SilaYoluApiService.getRoadAlerts(),
+        ]);
+        setBorderGates(gates);
+        setRoadAlerts(alerts);
+        SilaYoluApiService.warmOfflinePack();
+      } catch {
+        // ignore transient reconnect hiccup
+      }
+      setTimeout(() => setReconnectedBanner(false), 5000);
+    };
+
     window.addEventListener('silayolu:session-expired', onSessionExpired);
-    return () => window.removeEventListener('silayolu:session-expired', onSessionExpired);
+    window.addEventListener('offline', onBrowserOffline);
+    window.addEventListener('online', onBrowserOnline);
+    return () => {
+      window.removeEventListener('silayolu:session-expired', onSessionExpired);
+      window.removeEventListener('offline', onBrowserOffline);
+      window.removeEventListener('online', onBrowserOnline);
+    };
   }, []);
 
   const refreshRoadAlerts = useCallback(async () => {
@@ -326,27 +358,37 @@ export const App: React.FC = () => {
         onOpenAdmin={() => setIsAdminOpen(true)}
       />
 
-      {(juryMode || isOffline) && (
+      {(juryMode || isOffline || reconnectedBanner) && (
         <div
           className={`px-4 py-1.5 border-b text-xs flex items-center justify-between shrink-0 ${
             isOffline
               ? 'bg-amber-950/40 border-amber-800/50 text-amber-200'
+              : reconnectedBanner
+              ? 'bg-emerald-950/50 border-emerald-700/60 text-emerald-200'
               : 'bg-slate-900/90 border-slate-800 text-cyan-300'
           }`}
         >
           <div className="flex items-center gap-2 truncate font-mono">
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
-                isOffline ? 'bg-amber-400' : 'bg-cyan-400 animate-pulse'
+                isOffline
+                  ? 'bg-amber-400'
+                  : reconnectedBanner
+                  ? 'bg-emerald-400'
+                  : 'bg-cyan-400 animate-pulse'
               }`}
             />
             {isOffline ? (
               <span>
-                Çevrimdışı Koridor Önbelleği Aktif ({SilaYoluApiService.getOfflineCacheSizeLabel()} Yerel Veri • Haversine Mesafe Motoru)
+                Çevrimdışı Koridor Önbelleği Aktif ({SilaYoluApiService.getOfflineCacheSizeLabel()} • Son Senkron: {SilaYoluApiService.getOfflineCacheUpdatedLabel()} • Nokta-Segment Haversine Motoru)
+              </span>
+            ) : reconnectedBanner ? (
+              <span>
+                Bağlantı yeniden sağlandı — canlı sınır kapıları, yol bildirimleri ve koridor durakları senkronize edildi.
               </span>
             ) : (
               <span>
-                JÜRİ TELEMETRİ MODU: PostGIS 16-3.4 route_segments GIST + Redis 7 Single-Flight Cache + Argon2id/JWT
+                JÜRİ TELEMETRİ MODU: PostGIS 16-3.4 route_segments GIST + Redis 7 Cache + Argon2id/JWT
               </span>
             )}
           </div>

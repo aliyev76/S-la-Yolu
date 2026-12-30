@@ -182,7 +182,63 @@ async function main() {
     const fuelBody = await fuelRes.json();
     record('TC-17', 'v2 External Feed', 'Redis + Tolls.eu reachable', 'GET /fuel/prices', 'HTTP 200, 10 corridor countries, live flag', `HTTP ${fuelRes.status}, isLive=${fuelBody.isLive}, countries=${fuelBody.countries?.length}, asOf=${fuelBody.asOfDate}`, fuelRes.status === 200 && fuelBody.countries?.length === 10);
 
-    // TC-18: Auth Brute-Force Rate Limiting (run last so earlier auth calls are unaffected)
+    // TC-18: v2.1 Out-of-Corridor Road Alert Spatial Fence (Tokyo -> HTTP 400 OUT_OF_CORRIDOR)
+    const farAlert = await fetch(`${API}/alerts`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ alertType: 'ROADWORK', title: 'Off Corridor Tokyo Test', countryCode: 'RS', latitude: 35.6762, longitude: 139.6503 }),
+    });
+    const farAlertBody = await farAlert.json();
+    record('TC-18', 'v2.1 Alert Geofence', 'Point >25 km from all 3 corridors', 'POST /alerts (Tokyo 35.68, 139.65)', 'HTTP 400 OUT_OF_CORRIDOR', `HTTP ${farAlert.status}, code=${farAlertBody.error}`, farAlert.status === 400 && farAlertBody.error === 'OUT_OF_CORRIDOR');
+
+    // TC-19: v2.1 Spatial-Temporal Duplicate Road Alert Rejection (HTTP 409 DUPLICATE_ALERT)
+    const alert1Res = await fetch(`${API}/alerts`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ alertType: 'POLICE', title: 'SecMatrix Unique Radar Check', countryCode: 'RS', highwayName: 'E75', latitude: 43.345, longitude: 21.865 }),
+    });
+    const alert1Body = await alert1Res.json();
+    const createdAlertId = alert1Body.alert?.id;
+    const alertDupRes = await fetch(`${API}/alerts`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ alertType: 'POLICE', title: 'SecMatrix Duplicate Radar Check', countryCode: 'RS', highwayName: 'E75', latitude: 43.346, longitude: 21.866 }),
+    });
+    const alertDupBody = await alertDupRes.json();
+    record('TC-19', 'v2.1 Alert Dedup', 'Same alertType within 1 km & 30 min', '2x POST /alerts at E75 Niš', '1st HTTP 201, 2nd HTTP 409 DUPLICATE_ALERT', `1st=${alert1Res.status}, 2nd=${alertDupRes.status} (${alertDupBody.error})`, alert1Res.status === 201 && alertDupRes.status === 409 && alertDupBody.error === 'DUPLICATE_ALERT');
+
+    // TC-20: v2.1 Idempotent Alert Confirmation Sybil Guard (2nd click from same actor -> HTTP 409 ALREADY_CONFIRMED)
+    const conf1 = await fetch(`${API}/alerts/${createdAlertId}/confirm`, { method: 'POST', headers: { Authorization: `Bearer ${tokTraveler}` } });
+    const conf2 = await fetch(`${API}/alerts/${createdAlertId}/confirm`, { method: 'POST', headers: { Authorization: `Bearer ${tokTraveler}` } });
+    const conf2Body = await conf2.json();
+    if (createdAlertId) {
+      await pool.query(`DELETE FROM public.road_alerts WHERE id = $1::uuid`, [createdAlertId]);
+    }
+    record('TC-20', 'v2.1 Confirm Sybil', 'Same authenticated TRAVELER confirms twice', '2x POST /alerts/:id/confirm', '1st HTTP 200, 2nd HTTP 409 ALREADY_CONFIRMED', `1st=${conf1.status}, 2nd=${conf2.status} (${conf2Body.error})`, conf1.status === 200 && conf2.status === 409 && conf2Body.error === 'ALREADY_CONFIRMED');
+
+    // TC-21: v2.1 Multi-Reporter Border Surge Consensus Promotion (>=3 distinct drivers promote quarantined surge)
+    const origWait = gate.wait_time_minutes_inbound;
+    const origStatus = gate.status_alert;
+    await pool.query(`UPDATE border_gates SET wait_time_minutes_inbound = 15 WHERE id = $1`, [gate.id]);
+    const consensusTokens = [tokTraveler, tokPartner, tokAgent];
+    const surgeResponses = [];
+    for (let idx = 0; idx < 3; idx++) {
+      const sr = await (await fetch(`${API}/borders/telemetry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${consensusTokens[idx]}` },
+        body: JSON.stringify({
+          gateId: gate.id,
+          userLat: gate.coordinates.lat + 0.001 * (idx + 1),
+          userLon: gate.coordinates.lon,
+          direction: 'INBOUND_EUROPE',
+          reportedWaitMinutes: 95 + idx * 5,
+        }),
+      })).json();
+      if (sr.reportId) createdReportIds.push(sr.reportId);
+      surgeResponses.push({ q: sr.isQuarantined, promoted: sr.consensusPromoted, eff: sr.effectiveWaitMinutes });
+    }
+    // Restore gate baseline cleanly
+    await pool.query(`UPDATE border_gates SET wait_time_minutes_inbound = $2, status_alert = $3 WHERE id = $1`, [gate.id, origWait, origStatus]);
+    record('TC-21', 'v2.1 Surge Consensus', 'Baseline=15m; 3 distinct drivers report 95/100/105m', '3x POST /borders/telemetry (distinct users)', '1st & 2nd quarantined; 3rd auto-promotes median=100m', JSON.stringify(surgeResponses), surgeResponses[0].q === true && surgeResponses[1].q === true && surgeResponses[2].q === false && surgeResponses[2].promoted === true);
+
+    // TC-22: Auth Brute-Force Rate Limiting (run last so earlier auth calls are unaffected)
     const burst = await Promise.all(
       Array.from({ length: 16 }, () =>
         fetch(`${API}/auth/login`, {
@@ -192,7 +248,7 @@ async function main() {
       )
     );
     const blocked429 = burst.filter((s) => s === 429).length;
-    record('TC-18', 'Rate Limiting', '16 rapid bad logins to /auth/login', '16x parallel POST /auth/login', '>=1 request throttled with HTTP 429', `blocked_429=${blocked429}/16`, blocked429 > 0);
+    record('TC-22', 'Rate Limiting', '16 rapid bad logins to /auth/login', '16x parallel POST /auth/login', '>=1 request throttled with HTTP 429', `blocked_429=${blocked429}/16`, blocked429 > 0);
 
     // Clean up test DB artifacts
     if (createdPlaceIds.length > 0) {

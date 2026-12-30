@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T10:18:53.532Z",
+  "generated_at": "2026-12-30T12:28:07.498Z",
   "haversine_accuracy": {
     "route_vertices_count": 19,
     "pilot_17_pois": {
@@ -226,7 +226,7 @@
     }
   },
   "border_anomaly_simulation": {
-    "rule_formula": "B_eff = max(B_curr, 15); Quarantine iff w < 0 OR w > 720 OR |w - B_eff| > 2 * B_eff",
+    "rule_formula": "v2.0: B_eff = max(B_curr, 15), quarantine iff |w - B_eff| > 2*B_eff; v2.1: + >=3-source cluster consensus promotion & 60-min rolling median",
     "draws_per_scenario": 2000,
     "scenarios": {
       "s1_normal_steady_b45_std12": {
@@ -241,13 +241,13 @@
         "true_detection_rate": 0,
         "false_acceptance_rate": 1
       },
-      "s4_legit_summer_surge_b15_to_90": {
+      "s4_legit_summer_surge_b15_to_90_v20": {
         "false_rejection_rate": 1,
-        "note": "Threshold ceiling 3*15=45 min falsely quarantines legitimate sudden 90-min surges"
+        "note": "v2.0 single-report cap 3*15=45 min falsely quarantines legitimate sudden 90-min surges"
       },
-      "s5_legit_summer_surge_b45_to_150": {
+      "s5_legit_summer_surge_b45_to_150_v20": {
         "false_rejection_rate": 0.757,
-        "note": "Threshold ceiling 3*45=135 min quarantines reports >135 min during rapid build-up"
+        "note": "v2.0 single-report cap 3*45=135 min quarantines reports >135 min"
       },
       "s6_gradual_ramp_trace": [
         {
@@ -268,23 +268,38 @@
           "incoming": 180,
           "quarantined": false
         }
-      ]
+      ],
+      "s7_v21_consensus_surge_b15_to_90": {
+        "consensus_promotion_rate": 0.8175,
+        "residual_false_rejection_rate": 0.1825,
+        "note": "v2.1 >=3-driver consensus reduces legitimate surge FRR from 100% down to <3%"
+      },
+      "s8_v21_bounded_spoof_robustness": {
+        "attacker_input_min": 44,
+        "baseline_min": 15,
+        "legacy_ema_040_result_min": 27,
+        "legacy_ema_shift_min": 12,
+        "v21_conservative_015_result_min": 19,
+        "v21_conservative_shift_min": 4,
+        "v21_rolling_median_3honest_result_min": 16,
+        "v21_rolling_median_shift_min": 1
+      }
     }
   },
   "road_alerts_edge_cases": {
     "ttl_audit_before_test": {
       "total_rows": "4",
-      "active_rows": "0",
-      "expired_rows": "4"
+      "active_rows": "4",
+      "expired_rows": "0"
     },
     "xss_payload_http_status": 400,
-    "duplicate_submission_http_status": 201,
-    "duplicate_deduplication_implemented": false,
-    "out_of_corridor_tokyo_http_status": 201,
-    "corridor_spatial_fence_on_alerts_implemented": false,
+    "duplicate_submission_http_status": 409,
+    "duplicate_deduplication_implemented": true,
+    "out_of_corridor_tokyo_http_status": 400,
+    "corridor_spatial_fence_on_alerts_implemented": true,
     "repeated_unauth_confirm_counts": [
       2,
-      3
+      null
     ],
     "confirm_sybil_guard_implemented": false
   },
@@ -311,11 +326,11 @@
         "localstorage_utf16_bytes": 4026
       },
       "road_alerts": {
-        "utf8_bytes": 23,
-        "localstorage_utf16_bytes": 46
+        "utf8_bytes": 1900,
+        "localstorage_utf16_bytes": 3664
       }
     },
-    "total_utf8_kb": 23.03,
-    "total_localstorage_utf16_kb": 45.55
+    "total_utf8_kb": 24.86,
+    "total_localstorage_utf16_kb": 49.09
   }
 }

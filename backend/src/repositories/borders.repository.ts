@@ -122,7 +122,9 @@ export class BordersRepository {
   }
 
   /**
-   * Record crowdsourced border telemetry report from travellers.
+   * Record crowdsourced border telemetry report with:
+   *  1) Multi-reporter consensus promotion for quarantined surge clusters (>=3 distinct nearby sources within 30 min)
+   *  2) Robust 60-minute rolling median aggregation (resists single-attacker bounded spoofing)
    */
   async saveTelemetryReport(report: {
     gateId: string;
@@ -133,8 +135,9 @@ export class BordersRepository {
     userLon: number;
     distanceMeters: number;
     isQuarantined?: boolean;
-  }): Promise<string> {
-    const queryText = `
+  }): Promise<{ reportId: string; consensusPromoted: boolean; effectiveWaitMinutes?: number }> {
+    const insertRes = await query<{ id: string }>(
+      `
       INSERT INTO border_reports (
         gate_id, user_id, direction, wait_time_minutes,
         user_coordinates, distance_to_gate_meters, is_quarantined
@@ -142,20 +145,62 @@ export class BordersRepository {
         $1, $2, $3, $4,
         ST_SetSRID(ST_MakePoint($5, $6), 4326)::geography, $7, $8
       ) RETURNING id;
-    `;
+      `,
+      [
+        report.gateId,
+        report.userId || null,
+        report.direction,
+        report.reportedWaitMinutes,
+        report.userLon,
+        report.userLat,
+        report.distanceMeters,
+        report.isQuarantined || false,
+      ]
+    );
 
-    const result = await query<{ id: string }>(queryText, [
-      report.gateId,
-      report.userId || null,
-      report.direction,
-      report.reportedWaitMinutes,
-      report.userLon,
-      report.userLat,
-      report.distanceMeters,
-      report.isQuarantined || false,
-    ]);
+    const reportId = insertRes.rows[0].id;
+    let consensusPromoted = false;
+    let shouldRecompute = !report.isQuarantined;
 
-    if (!report.isQuarantined) {
+    // Multi-reporter surge consensus: if >=3 distinct sources report a consistent surge (+/-25% or +/-15m) within 30 min, auto-promote!
+    if (report.isQuarantined && report.reportedWaitMinutes >= 0 && report.reportedWaitMinutes <= 720) {
+      const tol = Math.max(15, Math.round(report.reportedWaitMinutes * 0.25));
+      const clusterRes = await query<{ distinct_sources: string; median_wait: string }>(
+        `
+        SELECT
+          COUNT(DISTINCT COALESCE(user_id::text, ROUND(ST_X(user_coordinates::geometry)::numeric, 3)::text || ':' || ROUND(ST_Y(user_coordinates::geometry)::numeric, 3)::text)) AS distinct_sources,
+          PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY wait_time_minutes) AS median_wait
+        FROM border_reports
+        WHERE gate_id = $1
+          AND direction = $2
+          AND is_quarantined = TRUE
+          AND created_at >= NOW() - INTERVAL '30 minutes'
+          AND ABS(wait_time_minutes - $3) <= $4;
+        `,
+        [report.gateId, report.direction, report.reportedWaitMinutes, tol]
+      );
+
+      const distinctSources = Number(clusterRes.rows[0]?.distinct_sources || 0);
+      if (distinctSources >= 3) {
+        consensusPromoted = true;
+        shouldRecompute = true;
+        await query(
+          `
+          UPDATE border_reports
+          SET is_quarantined = FALSE
+          WHERE gate_id = $1
+            AND direction = $2
+            AND is_quarantined = TRUE
+            AND created_at >= NOW() - INTERVAL '30 minutes'
+            AND ABS(wait_time_minutes - $3) <= $4;
+          `,
+          [report.gateId, report.direction, report.reportedWaitMinutes, tol]
+        );
+      }
+    }
+
+    let effectiveWaitMinutes: number | undefined;
+    if (shouldRecompute) {
       const col =
         report.direction === 'OUTBOUND_TURKEY'
           ? 'wait_time_minutes_outbound'
@@ -165,23 +210,59 @@ export class BordersRepository {
           ? 'wait_time_minutes_inbound'
           : 'wait_time_minutes_outbound';
 
-      await query(
+      // Robust 60-minute rolling median prevents a single bounded spoof report from skewing the gate
+      const medRes = await query<{ cnt: string; med_wait: string }>(
         `
-        UPDATE border_gates
-        SET 
-          ${col} = ROUND((${col} * 0.6) + ($2 * 0.4))::int,
-          status_alert = CASE
-            WHEN GREATEST(ROUND((${col} * 0.6) + ($2 * 0.4))::int, ${otherCol}) >= 90 THEN 'HEAVY_DELAY'
-            WHEN GREATEST(ROUND((${col} * 0.6) + ($2 * 0.4))::int, ${otherCol}) >= 45 THEN 'BUSY'
-            ELSE 'NORMAL'
-          END,
-          last_updated = NOW()
-        WHERE id = $1;
+        SELECT
+          COUNT(*) AS cnt,
+          ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY wait_time_minutes))::int AS med_wait
+        FROM border_reports
+        WHERE gate_id = $1
+          AND direction = $2
+          AND is_quarantined = FALSE
+          AND created_at >= NOW() - INTERVAL '60 minutes';
         `,
-        [report.gateId, report.reportedWaitMinutes]
+        [report.gateId, report.direction]
       );
+
+      const recentCnt = Number(medRes.rows[0]?.cnt || 0);
+      const rollingMedian = Number(medRes.rows[0]?.med_wait ?? report.reportedWaitMinutes);
+
+      // When >=3 active reports exist in the last 60 min (or consensus surge promoted), adopt rolling median directly;
+      // otherwise blend conservatively (0.85 baseline + 0.15 single report) so one uncorroborated spoof moves wait minimally.
+      const updateSql =
+        consensusPromoted || recentCnt >= 3
+          ? `
+            UPDATE border_gates
+            SET
+              ${col} = $2::int,
+              status_alert = CASE
+                WHEN GREATEST($2::int, ${otherCol}) >= 90 THEN 'HEAVY_DELAY'
+                WHEN GREATEST($2::int, ${otherCol}) >= 45 THEN 'BUSY'
+                ELSE 'NORMAL'
+              END,
+              last_updated = NOW()
+            WHERE id = $1
+            RETURNING ${col} AS new_wait;
+          `
+          : `
+            UPDATE border_gates
+            SET
+              ${col} = ROUND((${col} * 0.85) + ($2 * 0.15))::int,
+              status_alert = CASE
+                WHEN GREATEST(ROUND((${col} * 0.85) + ($2 * 0.15))::int, ${otherCol}) >= 90 THEN 'HEAVY_DELAY'
+                WHEN GREATEST(ROUND((${col} * 0.85) + ($2 * 0.15))::int, ${otherCol}) >= 45 THEN 'BUSY'
+                ELSE 'NORMAL'
+              END,
+              last_updated = NOW()
+            WHERE id = $1
+            RETURNING ${col} AS new_wait;
+          `;
+
+      const upd = await query<{ new_wait: number }>(updateSql, [report.gateId, rollingMedian]);
+      effectiveWaitMinutes = Number(upd.rows[0]?.new_wait);
     }
 
-    return result.rows[0].id;
+    return { reportId, consensusPromoted, effectiveWaitMinutes };
   }
 }

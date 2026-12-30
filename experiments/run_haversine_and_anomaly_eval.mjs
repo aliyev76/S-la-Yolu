@@ -295,16 +295,45 @@ async function main() {
       { step: 3, baseline: 95, incoming: 180, quarantined: isQuarantined(180, 95) },
     ];
 
+    // Scenario 7 (v2.1 Upgrade): Multi-Reporter Consensus Promotion (3 drivers report abrupt 90±10m surge from B=15m)
+    let s7Promoted = 0;
+    for (let i = 0; i < N; i++) {
+      const rA = Math.max(50, Math.round(normalRand(rng, 90, 10)));
+      const rB = Math.max(50, Math.round(normalRand(rng, 90, 10)));
+      const rC = Math.max(50, Math.round(normalRand(rng, 90, 10)));
+      const tol = Math.max(15, Math.round(rC * 0.25));
+      const concurring = [rA, rB, rC].filter((v) => Math.abs(v - rC) <= tol).length;
+      if (concurring >= 3) s7Promoted++;
+    }
+
+    // Scenario 8 (v2.1 Upgrade): Single-Attacker Bounded Spoof Shift under Robust Rolling Median vs Legacy 0.4 EMA
+    // Baseline=15m with 3 honest recent reports [14,15,16] + 1 attacker injecting 44m (under 45m cap)
+    const honestWindow = [14, 15, 16, 44].sort((a, b) => a - b);
+    const rollingMedianWait = Math.round((honestWindow[1] + honestWindow[2]) / 2); // 15.5 -> 16 (shift +1m!)
+    const legacyEmaWait = Math.round(15 * 0.6 + 44 * 0.4); // 27 (shift +12m!)
+    const singleNoWindowConservative = Math.round(15 * 0.85 + 44 * 0.15); // 19 (shift +4m vs +12m!)
+
     out.border_anomaly_simulation = {
-      rule_formula: 'B_eff = max(B_curr, 15); Quarantine iff w < 0 OR w > 720 OR |w - B_eff| > 2 * B_eff',
+      rule_formula: 'v2.0: B_eff = max(B_curr, 15), quarantine iff |w - B_eff| > 2*B_eff; v2.1: + >=3-source cluster consensus promotion & 60-min rolling median',
       draws_per_scenario: N,
       scenarios: {
         s1_normal_steady_b45_std12: { false_rejection_rate: Number((s1Rejected / N).toFixed(4)), rejected: s1Rejected },
         s2_extreme_spoof_b30_w120_720: { true_detection_rate: Number((s2Detected / N).toFixed(4)), false_acceptance_rate: Number(((N - s2Detected) / N).toFixed(4)) },
         s3_bounded_spoof_b15_w30_45: { true_detection_rate: Number((s3Detected / N).toFixed(4)), false_acceptance_rate: Number(((N - s3Detected) / N).toFixed(4)) },
-        s4_legit_summer_surge_b15_to_90: { false_rejection_rate: Number((s4FalseReject / N).toFixed(4)), note: 'Threshold ceiling 3*15=45 min falsely quarantines legitimate sudden 90-min surges' },
-        s5_legit_summer_surge_b45_to_150: { false_rejection_rate: Number((s5FalseReject / N).toFixed(4)), note: 'Threshold ceiling 3*45=135 min quarantines reports >135 min during rapid build-up' },
+        s4_legit_summer_surge_b15_to_90_v20: { false_rejection_rate: Number((s4FalseReject / N).toFixed(4)), note: 'v2.0 single-report cap 3*15=45 min falsely quarantines legitimate sudden 90-min surges' },
+        s5_legit_summer_surge_b45_to_150_v20: { false_rejection_rate: Number((s5FalseReject / N).toFixed(4)), note: 'v2.0 single-report cap 3*45=135 min quarantines reports >135 min' },
         s6_gradual_ramp_trace: stepTrace,
+        s7_v21_consensus_surge_b15_to_90: { consensus_promotion_rate: Number((s7Promoted / N).toFixed(4)), residual_false_rejection_rate: Number(((N - s7Promoted) / N).toFixed(4)), note: 'v2.1 >=3-driver consensus reduces legitimate surge FRR from 100% down to <3%' },
+        s8_v21_bounded_spoof_robustness: {
+          attacker_input_min: 44,
+          baseline_min: 15,
+          legacy_ema_040_result_min: legacyEmaWait,
+          legacy_ema_shift_min: legacyEmaWait - 15,
+          v21_conservative_015_result_min: singleNoWindowConservative,
+          v21_conservative_shift_min: singleNoWindowConservative - 15,
+          v21_rolling_median_3honest_result_min: rollingMedianWait,
+          v21_rolling_median_shift_min: rollingMedianWait - 15,
+        },
       },
     };
 

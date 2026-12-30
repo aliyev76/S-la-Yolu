@@ -1,0 +1,59 @@
+{
+  "ext60_corridor_cache_on_100vu": {
+    "reqs_total": 293214,
+    "req_per_sec": 4509.1,
+    "fail_rate_pct": 0,
+    "avg_ms": 20.75,
+    "min_ms": 0.62,
+    "p50_ms": 19.82,
+    "p90_ms": 28.78,
+    "p95_ms": 33.69,
+    "p99_ms": 55.97,
+    "max_ms": 741.06,
+    "docker_stats": [
+      "silayolu-postgis,0.00%,165.4MiB / 7.75GiB,2.08%",
+      "silayolu-redis,11.27%,34.93MiB / 7.75GiB,0.44%"
+    ],
+    "node_stats": [
+      " 83.6 275488 node"
+    ]
+  },
+  "ext60_corridor_cache_off_100vu": {
+    "reqs_total": 115547,
+    "req_per_sec": 1776.5,
+    "fail_rate_pct": 0,
+    "avg_ms": 52.73,
+    "min_ms": 4.27,
+    "p50_ms": 54.03,
+    "p90_ms": 65.74,
+    "p95_ms": 70.43,
+    "p99_ms": 85.37,
+    "max_ms": 1197.13,
+    "docker_stats": [
+      "silayolu-postgis,444.51%,516.5MiB / 7.75GiB,6.51%",
+      "silayolu-redis,20.56%,698MiB / 7.75GiB,8.79%"
+    ],
+    "node_stats": [
+      " 91.0 268112 node"
+    ]
+  },
+  "ext60_mixed_v2_workload_100vu": {
+    "reqs_total": 455333,
+    "req_per_sec": 7003.8,
+    "fail_rate_pct": 0,
+    "avg_ms": 13.35,
+    "min_ms": 0.9,
+    "p50_ms": 13.19,
+    "p90_ms": 18.27,
+    "p95_ms": 20.35,
+    "p99_ms": 25.77,
+    "max_ms": 422.35,
+    "docker_stats": [
+      "silayolu-postgis,2.86%,355.9MiB / 7.75GiB,4.48%",
+      "silayolu-redis,12.23%,35.17MiB / 7.75GiB,0.44%"
+    ],
+    "node_stats": [
+      "107.9 272752 node"
+    ]
+  }
+}

@@ -91,7 +91,7 @@ export class BordersService {
       isQuarantined = true;
     }
 
-    const reportId = await this.bordersRepo.saveTelemetryReport({
+    const saved = await this.bordersRepo.saveTelemetryReport({
       gateId: report.gateId,
       userId: report.userId,
       direction: report.direction,
@@ -101,18 +101,20 @@ export class BordersService {
       distanceMeters: gateInfo.distanceMeters,
       isQuarantined,
     });
+    const finalQuarantined = isQuarantined && !saved.consensusPromoted;
 
     await auditRepo.log({
       userId: report.userId || null,
       eventType: 'BORDER_TELEMETRY_SUBMITTED',
       ipAddress: report.ipAddress,
       details: {
-        reportId,
+        reportId: saved.reportId,
         gateId: report.gateId,
         direction: report.direction,
         reportedWaitMinutes: report.reportedWaitMinutes,
         distanceMeters: Math.round(gateInfo.distanceMeters),
-        isQuarantined,
+        isQuarantined: finalQuarantined,
+        consensusPromoted: saved.consensusPromoted,
       },
     });
 
@@ -126,10 +128,12 @@ export class BordersService {
 
     return {
       success: true,
-      reportId,
+      reportId: saved.reportId,
       gateName: gateInfo.gate.name,
       distanceMeters: Math.round(gateInfo.distanceMeters),
-      isQuarantined,
+      isQuarantined: finalQuarantined,
+      consensusPromoted: saved.consensusPromoted,
+      effectiveWaitMinutes: saved.effectiveWaitMinutes,
     };
   }
 }
