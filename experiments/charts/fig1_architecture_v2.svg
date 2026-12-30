@@ -27,8 +27,8 @@
   <text x="18" y="107" class="t sub">• 14-Pass Marker Deconfliction</text>
   <rect x="18" y="118" width="152" height="50" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
   <text x="24" y="131" class="t bdy" font-weight="700" fill="#1e40af">Offline Resilience Layer</text>
-  <text x="24" y="143" class="t sub">• localStorage (23.0 KB UTF-8)</text>
-  <text x="24" y="154" class="t sub">• Client Haversine Filter (Eq. 2)</text>
+  <text x="24" y="143" class="t sub">• localStorage (24.9 KB UTF-8)</text>
+  <text x="24" y="154" class="t sub">• Cross-Track Haversine (Eq. 2)</text>
   <text x="24" y="164" class="t sub">• Pre-cached SOS &amp; Consulates</text>
   <text x="18" y="182" class="t sub" fill="#64748b">External Tiles: Esri Dark Gray</text>
   <text x="18" y="193" class="t sub" fill="#64748b">Handoff: Google / Apple / Waze</text>
@@ -50,12 +50,12 @@
   <text x="220" y="96" class="t sub">• Argon2id (RFC 9106) + JWT (jti)</text>
   <text x="220" y="107" class="t sub">• 4-Role RBAC (Traveler–Admin)</text>
   <rect x="220" y="117" width="166" height="85" rx="4" fill="#f0fdfa" stroke="#5eead4"/>
-  <text x="226" y="130" class="t bdy" font-weight="700" fill="#115e59">Core Domain Engines (v2.0)</text>
+  <text x="226" y="130" class="t bdy" font-weight="700" fill="#115e59">Core Domain Engines (v2.1)</text>
   <text x="226" y="142" class="t sub">1. Multi-Corridor Buffer Engine</text>
-  <text x="226" y="153" class="t sub">2. 5 km Geofence + Outlier Quarantine</text>
+  <text x="226" y="153" class="t sub">2. 5 km Geofence + Consensus/Median</text>
   <text x="226" y="164" class="t sub">3. HMAC-SHA256 Single-Use QR Engine</text>
   <text x="226" y="175" class="t sub">4. Tolls.eu Fuel Parser + Fallback</text>
-  <text x="226" y="186" class="t sub">5. Crowdsourced Alerts (6h TTL)</text>
+  <text x="226" y="186" class="t sub">5. Hardened Alerts (Fence/Dedup/Sybil)</text>
   <text x="226" y="197" class="t sub">6. GDPR Art. 17 Erasure + Audit Log</text>
 
   <!-- Arrow 2->3 -->
